@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="DalilAcademy.API/SafeDrive.API.csproj" />
+  <Project Path="DalilAcademy.Core/SafeDrive.Core.csproj" Id="9d78cef4-883f-4e3a-bb43-7915c1b6b3d2" />
+  <Project Path="DalilAcademy.Infra/SafeDrive.Infra.csproj" Id="09d1b865-21a6-49bc-879a-33bc737e4b61" />
+</Solution>

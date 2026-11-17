@@ -1,0 +1,118 @@
+using SafeDrive.Core.Repository;
+using SafeDrive.Core.Security;
+using SafeDrive.Core.Service;
+using SafeDrive.Core.Validators;
+using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Repository;
+using SafeDrive.Infra.Security;
+using SafeDrive.Infra.Service;
+using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using SafeDrive.API.Middleware;
+using System.Text;
+using SafeDrive.Infra.Data;
+
+namespace SafeDrive.API
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
+
+            // Add services to the container.
+
+            builder.Services.AddControllers();
+
+
+            builder.Services.AddScoped<IAuthService, AuthService>();
+
+            builder.Services.AddScoped<ICoachingSessionRepository, CoachingSessionRepository>();
+            builder.Services.AddScoped<IDriverScoreHistoryRepository, DriverScoreHistoryRepository>();
+            builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
+            builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+            builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+            builder.Services.AddScoped<IScoreRuleRepository, ScoreRuleRepository>();
+            builder.Services.AddScoped<ITripRepository, TripRepository>();
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
+
+            builder.Services.AddScoped<ICoachingSessionService, CoachingSessionService>();
+            builder.Services.AddScoped<IDriverScoreHistoryService, DriverScoreHistoryService>();
+            builder.Services.AddScoped<IDrivingEventService, DrivingEventService>();
+            builder.Services.AddScoped<INotificationService, NotificationService>();
+            builder.Services.AddScoped<IRoleService, RoleService>();
+            builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
+            builder.Services.AddScoped<ITripService, TripService>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IVehicleService, VehicleService>();
+
+
+
+            builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
+            builder.Services.AddSingleton<ITokenService, JwtTokenService>();
+
+            builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddValidatorsFromAssemblyContaining<CreateCourseDtoValidator>();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Services.AddProblemDetails();
+            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+            builder.Services.AddOpenApi();
+
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc("v1", new()
+                {
+                    Title = "Safe Drive API",
+                    Version = "v1",
+                    Description = "Safe Driving System API built with ASP.NET Core 10"
+                });
+            });
+
+            var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()!;
+            builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+            builder.Services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme) // [Authorize] uses JWT by default
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwt.Issuer,
+                    ValidAudience = jwt.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+                    ClockSkew = TimeSpan.FromMinutes(1) // default is 5 minutes!
+                };
+            });
+            builder.Services.AddAuthorization();
+
+            var app = builder.Build();
+
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment())
+            {
+                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI(options =>
+                {
+                    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Dalil Academy API v1");
+                    options.RoutePrefix = string.Empty; // Swagger at root
+                });
+            }
+
+            app.UseHttpsRedirection();
+            app.UseAuthentication();
+            app.UseAuthorization();
+            app.UseExceptionHandler();
+
+            app.MapControllers();
+
+            app.Run();
+        }
+    }
+}
