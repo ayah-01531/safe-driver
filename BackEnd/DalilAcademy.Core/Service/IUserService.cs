@@ -6,5 +6,6 @@ namespace SafeDrive.Core.Service
 {
     public interface IUserService
     {
+
     }
 }

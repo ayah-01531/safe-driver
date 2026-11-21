@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SafeDrive.API.Middleware;
 using System.Text;
-using SafeDrive.Infra.Data;
+
 
 namespace SafeDrive.API
 {
@@ -54,7 +54,17 @@ namespace SafeDrive.API
             builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
             builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 
-            builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+            
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+            var password = builder.Configuration["DatabasePassword"];
+
+            if (!string.IsNullOrWhiteSpace(password))
+            {
+                connectionString = $"{connectionString?.TrimEnd(';')};Password={password}";
+            }
+            builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(connectionString));
+
+
             builder.Services.AddValidatorsFromAssemblyContaining<CreateCourseDtoValidator>();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             builder.Services.AddProblemDetails();
