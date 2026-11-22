@@ -12,7 +12,8 @@ namespace SafeDrive.Core.DTOs
             string PhoneNumber,
             string? PhotoUrl,
             string? LicenceNumber,
-            DateTime JoinedAt
+            DateTime JoinedAt,
+            string Role
         );
 
         public record UpdateUserProfileDto(
@@ -22,3 +23,4 @@ namespace SafeDrive.Core.DTOs
         );
     }
 }
+

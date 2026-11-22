@@ -1,4 +1,4 @@
-﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +13,7 @@ namespace SafeDrive.Infra.Repository
                 .FirstOrDefaultAsync(u => u.Email == email);
 
         public Task<User?> GetByIdAsync(int userId)
-            => context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            => context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == userId);
 
         public async Task UpdateAsync(User user)
         {

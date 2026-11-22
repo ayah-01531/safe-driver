@@ -162,9 +162,11 @@ namespace SafeDrive.Infra.Service
                 user.PhoneNumber,
                 user.PhotoUrl,
                 user.LicenceNumber,
-                user.JoinedAt
+                user.JoinedAt,
+                user.Role.Name
             );
         }
     }
 }
+
 
