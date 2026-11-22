@@ -1,5 +1,4 @@
-﻿
-using SafeDrive.Core.DTOs;
+﻿using SafeDrive.Core.DTOs;
 
 namespace SafeDrive.Core.Service
 {
@@ -14,7 +13,10 @@ namespace SafeDrive.Core.Service
 
         Task<UserProfile.UserProfileResponseDto?> UpdateProfilePhotoAsync(
             int userId,
-            string photoUrl
+            Stream photoStream,
+            string fileName,
+            string contentType,
+            long fileLength
         );
     }
 }
