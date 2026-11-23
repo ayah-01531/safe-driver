@@ -11,7 +11,7 @@ namespace SafeDrive.Core.Service
         Task<PagedResult<VehicleResponse>> GetAll(int Page, int PageSize);
         Task<VehicleResponse?> GetById(int Id);
         Task<VehicleResponse> CreateVehicle(Vehicle vehicle);
-        Task UpdateVehicle(int id ,VehicleResponse vehicle);
+        Task UpdateVehicle(int id , UpdateVehicleRequest vehicle);
         Task Delete(int id);
     }
 }

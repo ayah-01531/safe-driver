@@ -1,15 +1,18 @@
-﻿using SafeDrive.Core.DTOs;
+﻿using FluentValidation;
+using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Exceptions;
+using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Validators;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace SafeDrive.Infra.Service
 {
-    public class VehicleService(IVehicleRepository VehicleRepository) : IVehicleService
+    public class VehicleService(IVehicleRepository VehicleRepository, IValidator<UpdateVehicleRequest> updateValidator ) : IVehicleService
     {
         public Task<VehicleResponse> CreateVehicle(Vehicle vehicle)
         {
@@ -36,9 +39,17 @@ namespace SafeDrive.Infra.Service
             return Vehicle.ToDto();
         }
 
-        public async Task UpdateVehicle(int id ,VehicleResponse vehicle)
+        public async Task UpdateVehicle(int id , UpdateVehicleRequest dto)
         {
-           
+            await updateValidator.ValidateAndThrowAsync(dto);                    
+
+            var Vehicle = await VehicleRepository.GetById(id)
+                ?? throw new NotFoundException($"Vehicle {id} was not found.");
+
+            Vehicle.UpdateFromDto(dto);
+
+            await VehicleRepository.UpdateVehicle(Vehicle);
+
         }
     }
 }
