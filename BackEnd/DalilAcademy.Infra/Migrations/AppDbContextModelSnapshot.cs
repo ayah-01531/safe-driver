@@ -342,7 +342,8 @@ namespace SafeDrive.Infra.Migrations
 
                     b.Property<string>("Model")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("PhotoUrl")
                         .HasColumnType("text");

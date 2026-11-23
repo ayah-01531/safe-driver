@@ -10,9 +10,15 @@ namespace SafeDrive.Infra.Repository
 {
     public class VehicleRepository(AppDbContext dbContext) : IVehicleRepository
     {
-        public async Task<List<VehicleResponse>> GetAll()
+        public async Task<PagedResult<VehicleResponse>> GetAll(int Page, int PageSize)
         {
-            return await dbContext.Vehicles.Select(v => new VehicleResponse(v.Id, v.PlateNumber, v.Model, v.Type, v.Year, v.PhotoUrl)).ToListAsync();
+            var totalCount = await dbContext.Vehicles.CountAsync();
+            var item = await dbContext.Vehicles
+               .OrderBy(c => c.Id)
+               .Skip((Page - 1) * PageSize)
+               .Take(PageSize)
+              .Select(v => new VehicleResponse(v.Id, v.PlateNumber, v.Model, v.Type, v.Year, v.PhotoUrl)).ToListAsync();
+            return new PagedResult<VehicleResponse>(item, Page, PageSize, totalCount);
 
         }
         public async Task<Vehicle?> GetById(int Id)
@@ -63,7 +69,6 @@ namespace SafeDrive.Infra.Repository
         {
             try
             {
-                dbContext.Vehicles.Update(vehicle);
                 await dbContext.SaveChangesAsync();
             }
             catch (DbUpdateException ex)

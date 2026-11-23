@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SafeDrive.Core.DTOs;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -15,5 +16,10 @@ namespace SafeDrive.Core.Entities
 
         // Navigation Properties
         public List<Trip> Trips { get; set; } = new List<Trip>();
+
+        public VehicleResponse? ToDto()
+        {
+            throw new NotImplementedException();
+        }
     }
 }
