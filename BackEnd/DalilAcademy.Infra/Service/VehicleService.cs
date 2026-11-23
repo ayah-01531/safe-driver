@@ -12,27 +12,31 @@ using System.Text;
 
 namespace SafeDrive.Infra.Service
 {
-    public class VehicleService(IVehicleRepository VehicleRepository, IValidator<UpdateVehicleRequest> updateValidator ) : IVehicleService
+    public class VehicleService(IVehicleRepository VehicleRepository, IValidator<UpdateVehicleRequest> updateValidator, IValidator<CreateVehicleRequest> createValidator) : IVehicleService
     {
-        public Task<VehicleResponse> CreateVehicle(Vehicle vehicle)
+        public async Task<VehicleResponse> CreateVehicle(CreateVehicleRequest dto)
         {
-            throw new NotImplementedException();
+            await createValidator.ValidateAndThrowAsync(dto);
+            var vehicle = dto.ToEntity();
+            var created = await VehicleRepository.CreateVehicle(vehicle);
+            return created.ToDto();
         }
 
-        public Task Delete(int id)
+        public async Task Delete(int id)
         {
-            throw new NotImplementedException();
+            if(!await VehicleRepository.Delete(id))
+                throw new NotFoundException($"Vehicle {id} was not found.");
         }
 
         public Task<PagedResult<VehicleResponse>> GetAll(int Page, int PageSize)
         {
             Page = Math.Max(Page, 1);
-            PageSize = Math.Clamp(PageSize, 1, 10);
+            PageSize = Math.Clamp(PageSize, 1, 50);
             return VehicleRepository.GetAll(Page, PageSize);
 
         }
 
-        public async Task<VehicleResponse?> GetById(int id)
+        public async Task<VehicleResponse> GetById(int id)
         {
             var Vehicle = await VehicleRepository.GetById(id) ?? throw new NotFoundException($"Vehicle {id} was not found.");
 
