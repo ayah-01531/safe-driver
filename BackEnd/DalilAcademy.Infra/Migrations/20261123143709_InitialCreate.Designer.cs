@@ -12,8 +12,8 @@ using SafeDrive.Infra.Data;
 namespace SafeDrive.Infra.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261122194155_AddVehicleConfiguration")]
-    partial class AddVehicleConfiguration
+    [Migration("20261123143709_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -356,9 +356,8 @@ namespace SafeDrive.Infra.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Year")
                         .HasColumnType("integer");

@@ -102,7 +102,9 @@ namespace SafeDrive.Infra.Data
                         {
                             PlateNumber = $"ABC-{1000 + i}",
                             Model = i % 2 == 0 ? "Toyota Corolla" : "Ford Transit",
-                            Type = i % 2 == 0 ? "Sedan" : "Van",
+                            Type = i % 3 == 0 ? VehicleType.Truck
+                                 : i % 2 == 0 ? VehicleType.Car
+                                 : VehicleType.Van,
                             Year = 2021 + (i % 4)
                         });
                     }
