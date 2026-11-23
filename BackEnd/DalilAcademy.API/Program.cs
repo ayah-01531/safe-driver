@@ -10,8 +10,12 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using SafeDrive.API.Middleware;
 using System.Text;
+
+
+
 
 
 namespace SafeDrive.API
@@ -78,6 +82,24 @@ namespace SafeDrive.API
                     Title = "Safe Drive API",
                     Version = "v1",
                     Description = "Safe Driving System API built with ASP.NET Core 10"
+                });
+
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Enter JWT token only (Bearer prefix is added automatically)."
+                });
+
+                options.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecuritySchemeReference("Bearer"),
+                        []
+                    }
                 });
             });
 

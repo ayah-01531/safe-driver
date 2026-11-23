@@ -14,6 +14,9 @@ namespace SafeDrive.Infra.Data.Configurations
             builder.HasIndex(u => u.Email).IsUnique();
             builder.Property(u => u.FullName).IsRequired().HasMaxLength(150);
             builder.Property(u => u.Email).IsRequired().HasMaxLength(150);
+            builder.Property(u => u.PhoneNumber).IsRequired().HasMaxLength(30);
+            builder.Property(u => u.PasswordHash).IsRequired();
+            builder.Property(u => u.MustChangePassword).IsRequired();
 
             builder.HasOne(u => u.Role)
                    .WithMany(r => r.Users)
