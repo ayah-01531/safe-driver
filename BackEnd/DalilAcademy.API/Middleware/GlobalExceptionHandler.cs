@@ -16,6 +16,7 @@ namespace SafeDrive.API.Middleware
             {
                 ValidationException => (400, "Validation failed"),
                 NotFoundException => (404, "Resource not found"),
+                InvalidFileException => (StatusCodes.Status400BadRequest, "Invalid file"),
                 ConflictException => (409, "Conflict"),
                 UnauthorizedException =>(401,"Unauthorized"),
                 _ => (500, "An unexpected error occurred")
