@@ -6,11 +6,13 @@ using SafeDrive.API.Middleware;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
+using SafeDrive.Infra.Storage;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -49,6 +51,7 @@ namespace SafeDrive.API
             builder.Services.AddScoped<ITripService, TripService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IVehicleService, VehicleService>();
+            builder.Services.AddScoped<IImageService, LocalImageService>();   
 
 
 
