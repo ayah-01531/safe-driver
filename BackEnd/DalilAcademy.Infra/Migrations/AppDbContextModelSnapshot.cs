@@ -311,7 +311,8 @@ namespace SafeDrive.Infra.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
                     b.Property<string>("PhotoUrl")
                         .HasColumnType("text");
