@@ -47,6 +47,12 @@ namespace SafeDrive.API
             builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
             builder.Services.AddScoped<ITripService, TripService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IFileStorageService>(sp =>
+                new FileStorageService(
+                    sp.GetRequiredService<IWebHostEnvironment>().WebRootPath
+                    ?? Path.Combine(
+                        sp.GetRequiredService<IWebHostEnvironment>().ContentRootPath,
+                        "wwwroot")));
             builder.Services.AddScoped<IVehicleService, VehicleService>();
 
 
@@ -116,6 +122,7 @@ namespace SafeDrive.API
             }
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();
             app.UseAuthentication();
             app.UseAuthorization();
             app.UseExceptionHandler();
