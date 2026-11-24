@@ -1,4 +1,4 @@
-﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
 using Microsoft.EntityFrameworkCore;

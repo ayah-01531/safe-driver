@@ -13,6 +13,9 @@ namespace SafeDrive.Infra.Data.Configurations
         {
             builder.HasIndex(v => v.PlateNumber).IsUnique(); 
             builder.Property(v => v.PlateNumber).IsRequired().HasMaxLength(50);
+            builder.Property(v => v.PlateNumber).IsRequired().HasMaxLength(50);
+
+            builder.Property(v => v.Model).IsRequired().HasMaxLength(100);
         }
     }
 }

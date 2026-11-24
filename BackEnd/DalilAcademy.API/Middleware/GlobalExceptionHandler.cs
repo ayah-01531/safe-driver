@@ -1,4 +1,4 @@
-﻿using SafeDrive.Core.Exceptions;
+using SafeDrive.Core.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using FluentValidation;
@@ -15,7 +15,10 @@ namespace SafeDrive.API.Middleware
             var (status, title) = exception switch
             {
                 ValidationException => (400, "Validation failed"),
+                ArgumentException => (400, "Invalid request"),
+                EndOfStreamException => (400, "Invalid image file"),
                 NotFoundException => (404, "Resource not found"),
+                InvalidFileException => (StatusCodes.Status400BadRequest, "Invalid file"),
                 ConflictException => (409, "Conflict"),
                 UnauthorizedException =>(401,"Unauthorized"),
                 _ => (500, "An unexpected error occurred")
