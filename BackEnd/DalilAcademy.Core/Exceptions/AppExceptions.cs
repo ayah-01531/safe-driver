@@ -8,5 +8,6 @@ namespace SafeDrive.Core.Exceptions
     public class ConflictException(string message) : Exception(message);
     public class UnauthorizedException(string message) : Exception(message);
 
+    
 
 }

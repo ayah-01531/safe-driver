@@ -1,3 +1,10 @@
+using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using SafeDrive.API.Extensions;
+using SafeDrive.API.Middleware;
+using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
@@ -6,11 +13,6 @@ using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
-using FluentValidation;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using SafeDrive.API.Middleware;
 using System.Text;
 
 
@@ -49,12 +51,14 @@ namespace SafeDrive.API
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IVehicleService, VehicleService>();
 
+            builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 
             builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
             builder.Services.AddSingleton<ITokenService, JwtTokenService>();
-
             
+            builder.Services.AddHttpContextAccessor();
+
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
             var password = builder.Configuration["DatabasePassword"];
 
@@ -100,6 +104,7 @@ namespace SafeDrive.API
                 };
             });
             builder.Services.AddAuthorization();
+
 
             var app = builder.Build();
 
