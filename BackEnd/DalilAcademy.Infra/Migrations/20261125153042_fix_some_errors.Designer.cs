@@ -12,8 +12,8 @@ using SafeDrive.Infra.Data;
 namespace SafeDrive.Infra.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261123143709_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261125153042_fix_some_errors")]
+    partial class fix_some_errors
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -314,7 +314,8 @@ namespace SafeDrive.Infra.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
                     b.Property<string>("PhotoUrl")
                         .HasColumnType("text");

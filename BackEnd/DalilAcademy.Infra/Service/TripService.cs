@@ -1,16 +1,16 @@
 ﻿using SafeDrive.Core.Entities;
-using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
-using SafeDrive.Infra.Repository;
 using static SafeDrive.Core.DTOs.Trips;
 
 namespace SafeDrive.Infra.Service
 {
-    public class TripService(ITripRepository tripRepository, ICurrentUser currentUser, IVehicleRepository vehicleRepository) : ITripService
+    public class TripService(ITripRepository tripRepository,
+        ICurrentUser currentUser,
+        IVehicleRepository vehicleRepository) : ITripService
     {
 
         public async Task<TripResponseDto> StartAsync(StartTripRequestDto startTripRequest) {
