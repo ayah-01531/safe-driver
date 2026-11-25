@@ -15,11 +15,18 @@ namespace SafeDrive.Infra.Repository
             return trip;
         }
 
-
         public async Task<bool> HasActiveTripForDriverAsync(int driverId)
         {
             return await dbContext.Trips
                 .AnyAsync(t => t.DriverId == driverId && t.Status == TripStatus.InProgress);
         }
+
+        public async Task<bool> HasActiveTripForVehicleAsync(int vehicleId)
+        {
+            return await dbContext.Trips
+                .AnyAsync(t => t.VehicleId == vehicleId && t.Status == TripStatus.InProgress);
+        }
+
+
     }
 }

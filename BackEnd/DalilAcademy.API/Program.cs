@@ -2,7 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using SafeDrive.API.Extensions;
+using SafeDrive.API.Service;
 using SafeDrive.API.Middleware;
 using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Repository;
@@ -69,7 +69,7 @@ namespace SafeDrive.API
             builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(connectionString));
 
 
-            builder.Services.AddValidatorsFromAssemblyContaining<CreateCourseDtoValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<UpdateVehicleValidator>();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             builder.Services.AddProblemDetails();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

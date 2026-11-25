@@ -10,5 +10,7 @@ namespace SafeDrive.Core.Repository
         Task<Trip> AddAsync(Trip trip);
 
         Task<bool> HasActiveTripForDriverAsync(int driverId);
+
+        Task<bool> HasActiveTripForVehicleAsync(int vehicleId);
     }
 }

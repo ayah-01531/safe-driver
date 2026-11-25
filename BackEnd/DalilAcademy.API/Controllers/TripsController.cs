@@ -10,12 +10,12 @@ namespace SafeDrive.API.Controllers
     [ApiController]
     public class TripsController (ITripService service) : ControllerBase
     {
-        [Authorize]
-        public IActionResult start(StartTripRequestDto startTripRequest) {
-
-
-
-            return Ok();
+        [Authorize(Roles = "Driver")]
+        [HttpPost("start")]
+        public async Task<IActionResult> Start([FromBody] StartTripRequestDto startTripRequest)
+        {
+            var trip = await service.StartAsync(startTripRequest);
+            return StatusCode(StatusCodes.Status201Created, trip);
         }
     }
 }
