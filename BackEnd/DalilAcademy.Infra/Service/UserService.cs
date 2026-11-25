@@ -1,4 +1,4 @@
-
+﻿
 using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Exceptions;
@@ -11,6 +11,56 @@ namespace SafeDrive.Infra.Service
     public class UserService(
         IUserRepository userRepository, IFileStorageService fileStorage) : IUserService
     {
+        public async Task<List<AdminUsers.AdminUserResponseDto>> GetUsersAsync(string? search)
+        {
+            var users = await userRepository.GetUsersAsync(search);
+
+            return users.Select(ToAdminUserDto).ToList();
+        }
+
+        public async Task<AdminUsers.AdminUserResponseDto> ChangeUserRoleAsync(
+            int userId,
+            AdminUsers.ChangeUserRoleDto request)
+        {
+            var user = await userRepository.GetByIdAsync(userId)
+                ?? throw new NotFoundException("User not found.");
+
+            var role = await userRepository.GetRoleByIdAsync(request.RoleId)
+                ?? throw new NotFoundException("Role not found.");
+
+            user.RoleId = role.Id;
+            user.Role = role;
+
+            await userRepository.UpdateAsync(user);
+
+            return ToAdminUserDto(user);
+        }
+
+        public async Task DeactivateUserAsync(int userId)
+        {
+            var user = await userRepository.GetByIdAsync(userId)
+                ?? throw new NotFoundException("User not found.");
+
+            user.IsActive = false;
+
+            await userRepository.UpdateAsync(user);
+        }
+
+        private static AdminUsers.AdminUserResponseDto ToAdminUserDto(
+            SafeDrive.Core.Entities.User user)
+        {
+            return new AdminUsers.AdminUserResponseDto(
+                user.Id,
+                user.FullName,
+                user.Email,
+                user.PhoneNumber,
+                user.RoleId,
+                user.Role.Name,
+                user.IsActive,
+                user.JoinedAt
+            );
+        }
+
         public async Task<UserProfile.UserProfileResponseDto> GetProfileAsync(int userId)
         {
             var user = await userRepository.GetByIdAsync(userId);

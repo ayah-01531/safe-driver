@@ -9,5 +9,7 @@ namespace SafeDrive.Core.Repository
         Task<bool> ExistsByEmailAsync(string email);
         Task AddAsync(User user);
         Task UpdateAsync(User user);
+        Task<List<User>> GetUsersAsync(string? search);
+        Task<Role?> GetRoleByIdAsync(int roleId);
     }
 }

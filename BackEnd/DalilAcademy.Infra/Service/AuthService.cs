@@ -15,7 +15,7 @@ namespace SafeDrive.Infra.Service
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto dto)
         {
             var user = await users.GetByEmailAsync(dto.Email);
-            if (user is null || !hasher.Verify(dto.Password, user.PasswordHash))
+            if (user is null || !user.IsActive || !hasher.Verify(dto.Password, user.PasswordHash))
                 throw new UnauthorizedException("Invalid email or password.");
 
             var (token, expiresAt) = tokens.CreateToken(user);

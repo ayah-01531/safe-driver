@@ -1,4 +1,4 @@
-using SafeDrive.Core.Entities;
+﻿using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +26,34 @@ namespace SafeDrive.Infra.Repository
             var normalizedEmail = email.Trim().ToLower();
             return context.Users
                           .AnyAsync(u => u.Email.ToLower() == normalizedEmail);
+        }
+
+        public async Task<List<User>> GetUsersAsync(string? search)
+        {
+            var query = context.Users
+                .AsNoTracking()
+                .Include(u => u.Role)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+
+                query = query.Where(u =>
+                    u.FullName.ToLower().Contains(term) ||
+                    u.Email.ToLower().Contains(term));
+            }
+
+            return await query
+                .OrderBy(u => u.FullName)
+                .ThenBy(u => u.Id)
+                .ToListAsync();
+        }
+
+        public Task<Role?> GetRoleByIdAsync(int roleId)
+        {
+            return context.Set<Role>()
+                .FirstOrDefaultAsync(r => r.Id == roleId);
         }
 
         public async Task AddAsync(User user)
