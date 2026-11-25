@@ -1,18 +1,21 @@
-using SafeDrive.Core.Repository;
-using SafeDrive.Core.Security;
-using SafeDrive.Core.Service;
-using SafeDrive.Core.Validators;
-using SafeDrive.Infra.Data;
-using SafeDrive.Infra.Repository;
-using SafeDrive.Infra.Security;
-using SafeDrive.Infra.Service;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SafeDrive.API.Middleware;
+using SafeDrive.Core.Repository;
+using SafeDrive.Core.Security;
+using SafeDrive.Core.Service;
+using SafeDrive.Core.Storage;
+using SafeDrive.Core.Validators;
+using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Repository;
+using SafeDrive.Infra.Security;
+using SafeDrive.Infra.Service;
+using SafeDrive.Infra.Storage;
 using System.Text;
+using System.Text.Json.Serialization;
 
 
 
@@ -58,6 +61,7 @@ namespace SafeDrive.API
                         sp.GetRequiredService<IWebHostEnvironment>().ContentRootPath,
                         "wwwroot")));
             builder.Services.AddScoped<IVehicleService, VehicleService>();
+            builder.Services.AddScoped<IImageService, LocalImageService>();   
 
 
 
@@ -73,7 +77,7 @@ namespace SafeDrive.API
                 connectionString = $"{connectionString?.TrimEnd(';')};Password={password}";
             }
             builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(connectionString));
-
+            builder.Services.AddControllers()  .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
             builder.Services.AddValidatorsFromAssemblyContaining<UpdateVehicleValidator>();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
