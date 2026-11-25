@@ -29,8 +29,7 @@ namespace SafeDrive.Infra.Repository
             vehicles = ApplySort(vehicles, query.SortBy, query.Desc);
 
 
-            var item = await dbContext.Vehicles
-               .OrderBy(c => c.Id)
+            var item = await vehicles
                .Skip((query.page - 1) * query.PageSize)
                .Take(query.PageSize)
               .Select(v => new VehicleResponse(v.Id, v.PlateNumber, v.Model, v.Type, v.Year, v.PhotoUrl)).ToListAsync();

@@ -12,7 +12,7 @@ namespace SafeDrive.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize("Admin")]
+   // [Authorize("Admin")]
 
 
 
