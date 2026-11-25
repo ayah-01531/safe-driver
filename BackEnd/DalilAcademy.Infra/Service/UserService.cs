@@ -11,11 +11,25 @@ namespace SafeDrive.Infra.Service
     public class UserService(
         IUserRepository userRepository, IFileStorageService fileStorage) : IUserService
     {
-        public async Task<List<AdminUsers.AdminUserResponseDto>> GetUsersAsync(string? search)
+        public async Task<PagedResult<AdminUsers.AdminUserResponseDto>> GetUsersAsync(
+            string? search, int page, int pageSize)
         {
-            var users = await userRepository.GetUsersAsync(search);
+            if (page < 1)
+                throw new ArgumentException("Page must be greater than zero.");
 
-            return users.Select(ToAdminUserDto).ToList();
+            if (pageSize < 1 || pageSize > 100)
+                throw new ArgumentException("Page size must be between 1 and 100.");
+
+            if ((long)(page - 1) * pageSize > int.MaxValue)
+                throw new ArgumentException("Page number is too large.");
+
+            var result = await userRepository.GetUsersAsync(search, page, pageSize);
+
+            return new PagedResult<AdminUsers.AdminUserResponseDto>(
+                result.Items.Select(ToAdminUserDto).ToList(),
+                result.Page,
+                result.PageSize,
+                result.TotalCount);
         }
 
         public async Task<AdminUsers.AdminUserResponseDto> ChangeUserRoleAsync(
@@ -105,10 +119,10 @@ namespace SafeDrive.Infra.Service
             {
                 await userRepository.UpdateAsync(user);
             }
-            catch
+            catch (Exception ex)
             {
                 fileStorage.DeleteImage(photoUrl);
-                throw;
+                throw new ProfilePhotoUpdateException("Failed to update profile photo.", ex);
             }
 
             return user.ToProfileDto();

@@ -1,4 +1,5 @@
 ﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +29,7 @@ namespace SafeDrive.Infra.Repository
                           .AnyAsync(u => u.Email.ToLower() == normalizedEmail);
         }
 
-        public async Task<List<User>> GetUsersAsync(string? search)
+        public async Task<PagedResult<User>> GetUsersAsync(string? search, int page, int pageSize)
         {
             var query = context.Users
                 .AsNoTracking()
@@ -44,10 +45,17 @@ namespace SafeDrive.Infra.Repository
                     u.Email.ToLower().Contains(term));
             }
 
-            return await query
+            var totalCount = await query.CountAsync();
+
+            var items = await query
                 .OrderBy(u => u.FullName)
                 .ThenBy(u => u.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
+
+            return new PagedResult<User>(
+                items, page, pageSize, totalCount);
         }
 
         public Task<Role?> GetRoleByIdAsync(int roleId)

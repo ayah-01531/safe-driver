@@ -11,9 +11,9 @@ namespace SafeDrive.API.Controllers
     public class AdminUsersController(IUserService service) : ControllerBase
     {
         [HttpGet]
-        public async Task<IActionResult> GetUsers([FromQuery] string? search)
+        public async Task<IActionResult> GetUsers([FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            return Ok(await service.GetUsersAsync(search));
+            return Ok(await service.GetUsersAsync(search, page, pageSize));
         }
 
         [HttpPut("{id:int}/role")]

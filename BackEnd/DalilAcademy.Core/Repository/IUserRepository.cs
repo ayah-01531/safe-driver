@@ -1,4 +1,5 @@
 ﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.DTOs;
 
 namespace SafeDrive.Core.Repository
 {
@@ -9,7 +10,7 @@ namespace SafeDrive.Core.Repository
         Task<bool> ExistsByEmailAsync(string email);
         Task AddAsync(User user);
         Task UpdateAsync(User user);
-        Task<List<User>> GetUsersAsync(string? search);
+        Task<PagedResult<User>> GetUsersAsync(string? search, int page, int pageSize);
         Task<Role?> GetRoleByIdAsync(int roleId);
     }
 }
