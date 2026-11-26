@@ -12,9 +12,7 @@ namespace SafeDrive.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-   // [Authorize("Admin")]
-
-
+    [Authorize(Roles = "Admin")]
 
     public class VehiclesController (IVehicleService service,IImageService images) : ControllerBase
     {
@@ -23,6 +21,7 @@ namespace SafeDrive.API.Controllers
         {
             return Ok( await service.GetAll(query));
         }
+
         [HttpGet("{id:int}")]
         public async Task <ActionResult<VehicleResponse>>GetById(int id)
         {

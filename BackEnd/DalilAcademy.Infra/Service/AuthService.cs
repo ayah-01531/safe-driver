@@ -19,7 +19,9 @@ namespace SafeDrive.Infra.Service
                 throw new UnauthorizedException("Invalid email or password.");
 
             var (token, expiresAt) = tokens.CreateToken(user);
-            return new LoginResponseDto(token, expiresAt, user.MustChangePassword);
+            //return new LoginResponseDto(token, expiresAt, user.MustChangePassword);
+            return new LoginResponseDto(token, expiresAt);
+
         }
 
         public async Task<CreatedUserResponseDto> CreateUserByAdminAsync(AdminCreateUserDto dto)

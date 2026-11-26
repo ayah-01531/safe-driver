@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SafeDrive.API.Middleware;
+using SafeDrive.API.Service;
+using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
@@ -14,6 +16,8 @@ using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
+using System.Reflection.Metadata;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -54,6 +58,7 @@ namespace SafeDrive.API
             builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
             builder.Services.AddScoped<ITripService, TripService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IImageService, LocalImageService>();
             builder.Services.AddScoped<IFileStorageService>(sp =>
                 new FileStorageService(
                     sp.GetRequiredService<IWebHostEnvironment>().WebRootPath
@@ -63,12 +68,14 @@ namespace SafeDrive.API
             builder.Services.AddScoped<IVehicleService, VehicleService>();
             builder.Services.AddScoped<IImageService, LocalImageService>();   
 
+            builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 
             builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
             builder.Services.AddSingleton<ITokenService, JwtTokenService>();
-
             
+            builder.Services.AddHttpContextAccessor();
+
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
             var password = builder.Configuration["DatabasePassword"];
 
@@ -104,16 +111,13 @@ namespace SafeDrive.API
                     Description = "Enter JWT token only (Bearer prefix is added automatically)."
                 });
 
-                options.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
+                options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
                 {
-                    {
-                        new OpenApiSecuritySchemeReference("Bearer"),
-                        []
-                    }
+                    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
                 });
             });
 
-            var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()!;
+            var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>();
             builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
             builder.Services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme) // [Authorize] uses JWT by default
@@ -128,10 +132,14 @@ namespace SafeDrive.API
                     ValidIssuer = jwt.Issuer,
                     ValidAudience = jwt.Audience,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
-                    ClockSkew = TimeSpan.FromMinutes(1) // default is 5 minutes!
+                    ClockSkew = TimeSpan.FromMinutes(1), // default is 5 minutes!
+
                 };
             });
+
+
             builder.Services.AddAuthorization();
+
 
             var app = builder.Build();
 
@@ -148,10 +156,10 @@ namespace SafeDrive.API
             }
 
             app.UseHttpsRedirection();
+            app.UseExceptionHandler();
             app.UseStaticFiles();
             app.UseAuthentication();
             app.UseAuthorization();
-            app.UseExceptionHandler();
 
             app.MapControllers();
 

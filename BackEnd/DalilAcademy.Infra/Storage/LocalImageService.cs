@@ -8,7 +8,7 @@ namespace SafeDrive.Infra.Storage
 {
    public class LocalImageService : IImageService
     {
-        private readonly string _folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "courses");
+        private readonly string _folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "vehicles");
         private static readonly string[] Allowed = [".jpg", ".jpeg", ".png", ".webp"];
         public void DeleteVehicleImage(string? imageUrl)
         {
