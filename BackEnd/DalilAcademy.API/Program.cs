@@ -19,6 +19,7 @@ using SafeDrive.Infra.Storage;
 using System.Reflection.Metadata;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json.Serialization;
 
 
 
@@ -65,6 +66,7 @@ namespace SafeDrive.API
                         sp.GetRequiredService<IWebHostEnvironment>().ContentRootPath,
                         "wwwroot")));
             builder.Services.AddScoped<IVehicleService, VehicleService>();
+            builder.Services.AddScoped<IImageService, LocalImageService>();   
 
             builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
@@ -82,7 +84,7 @@ namespace SafeDrive.API
                 connectionString = $"{connectionString?.TrimEnd(';')};Password={password}";
             }
             builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(connectionString));
-
+            builder.Services.AddControllers()  .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
             builder.Services.AddValidatorsFromAssemblyContaining<UpdateVehicleValidator>();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

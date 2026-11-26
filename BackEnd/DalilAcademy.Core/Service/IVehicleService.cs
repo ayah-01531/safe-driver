@@ -8,7 +8,7 @@ namespace SafeDrive.Core.Service
 {
     public interface IVehicleService
     {
-        Task<PagedResult<VehicleResponse>> GetAll(int Page, int PageSize);
+        Task<PagedResult<VehicleResponse>> GetAll(VehicleQuery query);
         Task<VehicleResponse> GetById(int Id);
         Task<VehicleResponse> CreateVehicle(CreateVehicleRequest vehicle);
         Task UpdateVehicle(int id , UpdateVehicleRequest vehicle);

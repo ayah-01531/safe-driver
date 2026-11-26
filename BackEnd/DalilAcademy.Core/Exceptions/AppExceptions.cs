@@ -12,4 +12,7 @@ namespace SafeDrive.Core.Exceptions
 
     
 
+    public class ProfilePhotoUpdateException(string message, Exception innerException)
+        : Exception(message, innerException);
+
 }

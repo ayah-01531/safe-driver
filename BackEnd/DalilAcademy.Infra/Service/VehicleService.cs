@@ -25,11 +25,14 @@ namespace SafeDrive.Infra.Service
                 throw new NotFoundException($"Vehicle {id} was not found.");
         }
 
-        public Task<PagedResult<VehicleResponse>> GetAll(int Page, int PageSize)
+        public Task<PagedResult<VehicleResponse>> GetAll(VehicleQuery query)
         {
-            Page = Math.Max(Page, 1);
-            PageSize = Math.Clamp(PageSize, 1, 50);
-            return VehicleRepository.GetAll(Page, PageSize);
+            var normalized = query with
+            {
+                page = Math.Max(query.page, 1),
+                PageSize = Math.Clamp(query.PageSize, 1, 50)
+            };
+            return VehicleRepository.GetAll(normalized);
 
         }
 
