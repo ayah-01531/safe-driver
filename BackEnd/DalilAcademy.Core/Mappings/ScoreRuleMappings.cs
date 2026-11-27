@@ -1,8 +1,5 @@
-﻿using SafeDrive.Core.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using static SafeDrive.Core.DTOs.ScoreRuleDTOs;
+﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
 
 namespace SafeDrive.Core.Mappings
 {
