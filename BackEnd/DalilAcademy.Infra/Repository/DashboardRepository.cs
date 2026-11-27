@@ -42,5 +42,57 @@ namespace SafeDrive.Infra.Repository
                 highRiskDrivers,
                 eventsThisWeek);
         }
+
+        public async Task<Dashboard.DashboardChartsResponseDto> GetChartsAsync(
+            DateTime now,
+            DateOnly firstWeekStart,
+            DateTime eventsSince)
+        {
+            var today = DateOnly.FromDateTime(now);
+
+            var weeklyFleetScores = new List<Dashboard.WeeklyFleetScoreDto>();
+
+            for (int i = 0; i < 8; i++)
+            {
+                var weekStart = firstWeekStart.AddDays(i * 7);
+                var weekEnd = weekStart.AddDays(7);
+
+                var averageScore = await dbContext.DriverScoreHistories
+                    .AsNoTracking()
+                    .Where(h =>
+                        h.Date >= weekStart &&
+                        h.Date < weekEnd &&
+                        h.Date <= today)
+                    .AverageAsync(h => (double?)h.Score);
+
+                weeklyFleetScores.Add(
+                    new Dashboard.WeeklyFleetScoreDto(
+                        weekStart,
+                        averageScore));
+            }
+
+            var eventCounts = await dbContext.DrivingEvents
+                .AsNoTracking()
+                .Where(e =>
+                    e.OccurredAt >= eventsSince &&
+                    e.OccurredAt <= now)
+                .GroupBy(e => e.Type)
+                .Select(g => new
+                {
+                    Type = g.Key,
+                    Count = g.Count()
+                })
+                .ToDictionaryAsync(e => e.Type, e => e.Count);
+
+            var eventsByType = Enum.GetValues<EventType>()
+                .Select(type => new Dashboard.EventTypeCountDto(
+                    type,
+                    eventCounts.GetValueOrDefault(type)))
+                .ToList();
+
+            return new Dashboard.DashboardChartsResponseDto(
+                weeklyFleetScores,
+                eventsByType);
+        }
     }
 }

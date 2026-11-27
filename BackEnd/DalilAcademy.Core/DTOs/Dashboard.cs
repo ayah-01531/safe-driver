@@ -1,4 +1,6 @@
-﻿namespace SafeDrive.Core.DTOs
+﻿using SafeDrive.Core.Enums;
+
+namespace SafeDrive.Core.DTOs
 {
     public static class Dashboard
     {
@@ -7,5 +9,17 @@
             double FleetAverageScore,
             int HighRiskDrivers,
             int EventsThisWeek);
+
+        public record WeeklyFleetScoreDto(
+            DateOnly WeekStart,
+            double? AverageScore);
+
+        public record EventTypeCountDto(
+            EventType Type,
+            int Count);
+
+        public record DashboardChartsResponseDto(
+            List<WeeklyFleetScoreDto> WeeklyFleetScores,
+            List<EventTypeCountDto> EventsByType);
     }
 }

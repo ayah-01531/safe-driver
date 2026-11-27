@@ -8,5 +8,10 @@ namespace SafeDrive.Core.Repository
             DateTime now,
             DateTime activeSince,
             DateTime weekStart);
+
+        Task<Dashboard.DashboardChartsResponseDto> GetChartsAsync(
+            DateTime now,
+            DateOnly firstWeekStart,
+            DateTime eventsSince);
     }
 }
