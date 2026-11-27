@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using SafeDrive.Core.DTOs;
+using static SafeDrive.Core.DTOs.ScoreRuleDTOs;
 
 namespace SafeDrive.Core.Validators
 
@@ -8,9 +9,7 @@ namespace SafeDrive.Core.Validators
     {
         public UpdateScoreRuleValidator()
         {
-            RuleFor(v => v.PenaltyPoints).GreaterThanOrEqualTo(0);
-            RuleFor(v => v.Event).IsInEnum();
-
+            RuleFor(v => v.PenaltyPoints).InclusiveBetween(0, 100);
         }
     }
 }
