@@ -4,6 +4,15 @@ namespace SafeDrive.Core.Service
 {
     public interface IUserService
     {
+        Task<PagedResult<AdminUsers.AdminUserResponseDto>> GetUsersAsync(string? search, int page, int pageSize);
+
+        Task<AdminUsers.AdminUserResponseDto> ChangeUserRoleAsync(
+            int userId,
+            AdminUsers.ChangeUserRoleDto request
+        );
+
+        Task DeactivateUserAsync(int userId);
+
         Task<UserProfile.UserProfileResponseDto> GetProfileAsync(int userId);
 
         Task<UserProfile.UserProfileResponseDto> UpdateProfileAsync(

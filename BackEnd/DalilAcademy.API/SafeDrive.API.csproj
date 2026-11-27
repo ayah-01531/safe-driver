@@ -28,4 +28,8 @@
     <ProjectReference Include="..\DalilAcademy.Infra\SafeDrive.Infra.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\" />
+  </ItemGroup>
+
 </Project>

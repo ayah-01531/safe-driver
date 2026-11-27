@@ -12,8 +12,8 @@ using SafeDrive.Infra.Data;
 namespace SafeDrive.Infra.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261120191506_AddFr01UserFields")]
-    partial class AddFr01UserFields
+    [Migration("20261125153042_fix_some_errors")]
+    partial class fix_some_errors
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -346,7 +346,8 @@ namespace SafeDrive.Infra.Migrations
 
                     b.Property<string>("Model")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("PhotoUrl")
                         .HasColumnType("text");
@@ -356,9 +357,8 @@ namespace SafeDrive.Infra.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Year")
                         .HasColumnType("integer");

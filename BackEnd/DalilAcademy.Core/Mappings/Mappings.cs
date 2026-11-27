@@ -1,5 +1,6 @@
+﻿using SafeDrive.Core.Entities;
 ﻿using SafeDrive.Core.DTOs;
-using SafeDrive.Core.Entities;
+
 
 namespace SafeDrive.Core.Mappings
 {

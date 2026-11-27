@@ -12,17 +12,16 @@ namespace SafeDrive.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize("Admin")]
-
-
+    [Authorize(Roles = "Admin")]
 
     public class VehiclesController (IVehicleService service,IImageService images) : ControllerBase
     {
         [HttpGet]
-        public async Task <ActionResult<PagedResult<VehicleResponse>>>GetAll([FromQuery] int Page = 1, [FromQuery] int PageSize = 10)
+        public async Task <ActionResult<PagedResult<VehicleResponse>>>GetAll([FromQuery] VehicleQuery query)
         {
-            return Ok( await service.GetAll(Page, PageSize));
+            return Ok( await service.GetAll(query));
         }
+
         [HttpGet("{id:int}")]
         public async Task <ActionResult<VehicleResponse>>GetById(int id)
         {

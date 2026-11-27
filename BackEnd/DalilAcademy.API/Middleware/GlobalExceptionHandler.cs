@@ -1,4 +1,4 @@
-using SafeDrive.Core.Exceptions;
+﻿using SafeDrive.Core.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using FluentValidation;
@@ -21,6 +21,7 @@ namespace SafeDrive.API.Middleware
                 InvalidFileException => (StatusCodes.Status400BadRequest, "Invalid file"),
                 ConflictException => (409, "Conflict"),
                 UnauthorizedException =>(401,"Unauthorized"),
+                ProfilePhotoUpdateException => (500, "Failed to update profile photo"),
                 _ => (500, "An unexpected error occurred")
             };
             if (status == 500) logger.LogError(exception, "Unhandled exception");
