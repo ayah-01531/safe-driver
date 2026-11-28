@@ -33,14 +33,19 @@ namespace SafeDrive.Core.DTOs
         );
 
 
-        public record EndTripResponseDto(
-            int Id,
-            DateTime StartedAt,
-            DateTime EndedAt,
-            double DistanceKm,
-            double Score,
-            TripStatus Status
-        );
+        //public record EndTripResponseDto(
+        //    int Id,
+        //    DateTime StartedAt,
+        //    DateTime EndedAt,
+        //    double DistanceKm,
+        //    double Score,
+        //    TripStatus Status
+        //);
+
+
+        public record EndTripRequestDto(int tripId, double DistanceKm);
+
+        public record UpdateTripDto(int DriverId, int VehicleId, DateTime StartedAt, DateTime? EndedAt, double DistanceKm, double Score, TripStatus Status);
 
 
     }

@@ -71,7 +71,7 @@ namespace SafeDrive.API
             builder.Services.AddScoped<IImageService, LocalImageService>();   
 
             builder.Services.AddScoped<ICurrentUser, CurrentUser>();
-
+            builder.Services.AddSingleton<IScoreCalculator, ScoreCalculator>();
 
             builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
             builder.Services.AddSingleton<ITokenService, JwtTokenService>();

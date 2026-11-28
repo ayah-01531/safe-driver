@@ -4,7 +4,7 @@ using System.Text;
 
 namespace SafeDrive.Core.Service
 {
-    public class IScoreRuleService
+    public interface IScoreRuleService
     {
     }
 }

@@ -1,8 +1,9 @@
-﻿using SafeDrive.Core.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
-using Microsoft.EntityFrameworkCore;
-using SafeDrive.Core.Enums;
 
 namespace SafeDrive.Infra.Repository
 {
@@ -27,6 +28,23 @@ namespace SafeDrive.Infra.Repository
                 .AnyAsync(t => t.VehicleId == vehicleId && t.Status == TripStatus.InProgress);
         }
 
+        public async Task<Trip?> getByIdAsync(int id) {
 
+            return await dbContext.Trips.FirstOrDefaultAsync(t => t.Id == id);
+
+        }
+
+        public async Task<Trip?> GetByIdWithEventsAsync(int id)
+        {
+            return await dbContext.Trips
+                .Include(t => t.DrivingEvents)
+                .FirstOrDefaultAsync(t => t.Id == id);
+        }
+
+        public async Task EndAsync(Trip trip)
+        {
+            dbContext.Trips.Update(trip);
+            await dbContext.SaveChangesAsync();
+        }
     }
 }
