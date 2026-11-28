@@ -1,6 +1,5 @@
 ﻿using FluentValidation;
 using SafeDrive.Core.DTOs;
-using static SafeDrive.Core.DTOs.ScoreRuleDTOs;
 
 namespace SafeDrive.Core.Validators
 

@@ -1,13 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities;
-using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using static SafeDrive.Core.DTOs.ScoreRuleDTOs;
-using Microsoft.EntityFrameworkCore;
 
 
 namespace SafeDrive.Infra.Repository
