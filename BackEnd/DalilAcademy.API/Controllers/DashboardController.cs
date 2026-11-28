@@ -15,5 +15,12 @@ namespace SafeDrive.API.Controllers
             var kpis = await service.GetKpisAsync();
             return Ok(kpis);
         }
+
+        [HttpGet("charts")]
+        public async Task<IActionResult> GetCharts()
+        {
+            var charts = await service.GetChartsAsync();
+            return Ok(charts);
+        }
     }
 }
