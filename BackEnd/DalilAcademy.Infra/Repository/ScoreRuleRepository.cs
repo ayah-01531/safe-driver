@@ -11,17 +11,13 @@ namespace SafeDrive.Infra.Repository
     public class ScoreRuleRepository(AppDbContext dbContext) : IScoreRuleRepository
     {
 
-        public async Task<List<ScoreRule>> GetAllAsync() {
-            return await dbContext.ScoreRules.ToListAsync();
-        }
+       
         public async Task<List<ScoreRule>> GetAllActiveAsync()
         {
             return await dbContext.ScoreRules.Where(s=>s.IsActive==true).ToListAsync();
         }
 
-        public async Task<ScoreRule?> GetByIdAsync(int id) {
-            return await dbContext.ScoreRules.FirstOrDefaultAsync(sc => sc.Id == id);
-        }
+       
         public async Task<ScoreRule?> UpdateAsync(ScoreRule scoreRule)
         {
             var existingScoreRule = await dbContext.ScoreRules
