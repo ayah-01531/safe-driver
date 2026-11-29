@@ -51,6 +51,7 @@ namespace SafeDrive.API
             builder.Services.AddScoped<IDashboardService, DashboardService>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
+            builder.Services.AddScoped<IDriverRepository, DriverRepository>();
 
             builder.Services.AddScoped<ICoachingSessionService, CoachingSessionService>();
             builder.Services.AddScoped<IDriverScoreHistoryService, DriverScoreHistoryService>();
@@ -61,6 +62,7 @@ namespace SafeDrive.API
             builder.Services.AddScoped<ITripService, TripService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IImageService, LocalImageService>();
+            builder.Services.AddScoped<IDriverService, DriverService>();
             builder.Services.AddScoped<IFileStorageService>(sp =>
                 new FileStorageService(
                     sp.GetRequiredService<IWebHostEnvironment>().WebRootPath
