@@ -21,5 +21,7 @@ namespace SafeDrive.Core.Mappings
                 trip.Status);   
         }
 
+
+        //public static TripUpdateRequestDto(Trip trip) { }
     }
 }

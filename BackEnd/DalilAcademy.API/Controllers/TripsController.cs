@@ -16,5 +16,15 @@ namespace SafeDrive.API.Controllers
             var trip = await service.StartAsync(startTripRequest);
             return StatusCode(StatusCodes.Status201Created, trip);
         }
+
+
+        [Authorize(Roles = "Driver")]
+        [HttpPatch("end")]
+        public async Task<IActionResult> End([FromBody] EndTripRequestDto endTripRequest)
+        {
+            var trip = await service.EndAsync(endTripRequest);
+            return Ok(trip);
+        }
+
     }
 }
