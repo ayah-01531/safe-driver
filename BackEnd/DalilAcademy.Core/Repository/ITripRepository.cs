@@ -1,7 +1,9 @@
-﻿using SafeDrive.Core.Entities;
+﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using static SafeDrive.Core.DTOs.Trips;
 
 namespace SafeDrive.Core.Repository
 {
@@ -12,5 +14,7 @@ namespace SafeDrive.Core.Repository
         Task<bool> HasActiveTripForDriverAsync(int driverId);
 
         Task<bool> HasActiveTripForVehicleAsync(int vehicleId);
+
+        Task<PagedResult<Trip>> GetAllAsync(TripQuery query);
     }
 }

@@ -1,4 +1,5 @@
-﻿using SafeDrive.Core.Entities;
+﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using System;
 using System.Collections.Generic;
@@ -21,5 +22,17 @@ namespace SafeDrive.Core.Mappings
                 trip.Status);   
         }
 
+        public static TripListItemDto ToListItemDto(this Trip trip) => new(
+            trip.Id,
+            trip.DriverId,
+            trip.Driver?.FullName,
+            trip.VehicleId,
+            trip.Vehicle?.PlateNumber,
+            trip.StartedAt,
+            trip.EndedAt,
+            trip.DistanceKm,
+            trip.Score,
+            trip.Status
+        );
     }
 }

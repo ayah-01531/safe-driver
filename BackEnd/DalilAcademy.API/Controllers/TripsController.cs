@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Service;
 using static SafeDrive.Core.DTOs.Trips;
 
@@ -15,6 +16,14 @@ namespace SafeDrive.API.Controllers
         {
             var trip = await service.StartAsync(startTripRequest);
             return StatusCode(StatusCodes.Status201Created, trip);
+        }
+
+        [Authorize]
+        [HttpGet]
+        public async Task<ActionResult<PagedResult<TripListItemDto>>> GetAll([FromQuery] TripQuery query)
+        {
+            var result = await service.GetAllAsync(query);
+            return Ok(result);
         }
     }
 }

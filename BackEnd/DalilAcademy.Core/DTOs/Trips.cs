@@ -42,6 +42,32 @@ namespace SafeDrive.Core.DTOs
             TripStatus Status
         );
 
-
+        public record TripQuery(
+         int Page = 1,
+         int PageSize = 10,
+         int? DriverId = null,
+         int? VehicleId = null,
+         DateTime? FromDate = null,
+         DateTime? ToDate = null,
+         double? MinScore = null,
+         double? MaxScore = null,
+         TripStatus? Status = null,
+         string? Search = null,
+         string SortBy = "StartedAt",
+         bool Desc = true);
     }
+
+
+    public record TripListItemDto(
+        int Id,
+        int DriverId,
+        string? DriverName,
+        int VehicleId,
+        string? VehiclePlateNumber,
+        DateTime StartedAt,
+        DateTime? EndedAt,
+        double DistanceKm,
+        double Score,
+        TripStatus Status
+    );
 }
