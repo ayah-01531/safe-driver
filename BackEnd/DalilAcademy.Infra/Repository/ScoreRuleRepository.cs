@@ -2,9 +2,7 @@
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
-using System;
-using System.Collections.Generic;
-using System.Text;
+
 
 namespace SafeDrive.Infra.Repository
 {
@@ -60,6 +58,17 @@ namespace SafeDrive.Infra.Repository
             await dbContext.SaveChangesAsync();
 
             return true;
+        public  async Task<ScoreRule?> GetByIdAsync(int id)
+        {
+            return await dbContext.ScoreRules.FindAsync(id);
         }
+
+        public  async Task<List<ScoreRule>> GetScoreRulesAsync()
+        {
+            return await dbContext.ScoreRules.AsNoTracking().OrderBy(r => r.Id).ToListAsync();
+        }
+
+       
+        
     }
 }

@@ -17,5 +17,22 @@ namespace SafeDrive.Infra.Service
                 activeSince,
                 weekStart);
         }
+
+        public async Task<Dashboard.DashboardChartsResponseDto> GetChartsAsync()
+        {
+            var now = DateTime.UtcNow;
+
+            var currentWeekStart = now.Date.AddDays(-(int)now.DayOfWeek);
+
+            var firstWeekStart = DateOnly.FromDateTime(
+                currentWeekStart.AddDays(-49));
+
+            var eventsSince = now.AddDays(-30);
+
+            return await repository.GetChartsAsync(
+                now,
+                firstWeekStart,
+                eventsSince);
+        }
     }
 }

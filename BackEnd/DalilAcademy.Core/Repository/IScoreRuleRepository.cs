@@ -11,6 +11,7 @@ namespace SafeDrive.Core.Repository
         Task<ScoreRule> UpdateAsync(ScoreRule scoreRule);
         Task<bool> DeleteAsync(int ScoreRuleId);
         Task<bool> SetActiveStatusAsync(int scoreRuleId, bool isActive);
-
+        Task<List<ScoreRule>> GetScoreRulesAsync();
+        Task<ScoreRule?> GetByIdAsync(int id);
     }
 }
