@@ -1,12 +1,120 @@
-﻿using SafeDrive.Core.Repository;
+﻿using FluentValidation;
+using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
+using SafeDrive.Core.Exceptions;
+using SafeDrive.Core.Interfaces;
+using SafeDrive.Core.Mappings;
+using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using static SafeDrive.Core.DTOs.CoachingSessions;
 
 namespace SafeDrive.Infra.Service
 {
-    public class CoachingSessionService (ICoachingSessionRepository CoachingSessionRepository) : ICoachingSessionService
+    public class CoachingSessionService(
+        ICoachingSessionRepository coachingSessionRepository,
+        ICurrentUser currentUser,
+        IValidator<ScheduleCoachingSessionRequestDto> validator)
+        : ICoachingSessionService
     {
+        public async Task<CoachingSessionResponseDto> ScheduleAsync(
+            ScheduleCoachingSessionRequestDto request)
+        {
+            if (currentUser.Id is null ||
+                currentUser.Role != "SafetyManager")
+            {
+                throw new UnauthorizedException(
+                    "Only safety managers can schedule coaching sessions.");
+            }
+
+            await validator.ValidateAndThrowAsync(request);
+
+            if (!await coachingSessionRepository.DriverExistsAsync(
+                request.DriverId))
+            {
+                throw new NotFoundException("The driver was not found.");
+            }
+
+            var events = await coachingSessionRepository
+                .GetDriverEventsAsync(
+                    request.DriverId,
+                    request.DrivingEventIds);
+
+            if (events.Count != request.DrivingEventIds.Count)
+            {
+                throw new ValidationException(new[]
+                {
+                    new FluentValidation.Results.ValidationFailure(
+                        nameof(request.DrivingEventIds),
+                        "All selected events must exist and belong to the selected driver.")
+                });
+            }
+
+            var session = new CoachingSession
+            {
+                DriverId = request.DriverId,
+                ManagerId = currentUser.Id.Value,
+                ScheduledAt = request.ScheduledAt.UtcDateTime,
+                Topic = request.Topic.Trim(),
+                Status = CoachingSessionStatus.Scheduled,
+                DrivingEvents = events
+            };
+
+            var notification = new Notification
+            {
+                UserId = request.DriverId,
+                Title = "Coaching session scheduled",
+                Message = $"A coaching session has been scheduled for {session.ScheduledAt:yyyy-MM-dd HH:mm} UTC. Topic: {session.Topic}",
+                IsRead = false,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var createdSession = await coachingSessionRepository
+                .AddAsync(session, notification);
+
+            return CoachingSessionMapping.ToDto(createdSession);
+        }
+
+        public async Task<List<CoachingSessionResponseDto>>
+            GetMyUpcomingAsync()
+        {
+            if (currentUser.Id is null ||
+                currentUser.Role != "Driver")
+            {
+                throw new UnauthorizedException(
+                    "Only drivers can view their upcoming coaching sessions.");
+            }
+
+            var sessions = await coachingSessionRepository
+                .GetUpcomingAsync(
+                    currentUser.Id.Value,
+                    DateTime.UtcNow);
+
+            return sessions
+                .Select(CoachingSessionMapping.ToDto)
+                .ToList();
+        }
+
+        public async Task<List<CoachingEventResponseDto>>
+            GetDriverEventsAsync(int driverId)
+        {
+            if (currentUser.Id is null ||
+                currentUser.Role != "SafetyManager")
+            {
+                throw new UnauthorizedException(
+                    "Only safety managers can view driver events for coaching.");
+            }
+
+            if (!await coachingSessionRepository.DriverExistsAsync(driverId))
+            {
+                throw new NotFoundException("The driver was not found.");
+            }
+
+            var events = await coachingSessionRepository
+                .GetDriverEventsAsync(driverId);
+
+            return events
+                .Select(CoachingSessionMapping.ToEventDto)
+                .ToList();
+        }
     }
 }
