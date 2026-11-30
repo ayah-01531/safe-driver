@@ -23,7 +23,7 @@ namespace SafeDrive.Core.DTOs
             int DriverId,
             string DriverName,
             int VehicleId,
-            string VehicleName,
+            string PlateNumber,
             DateTime StartedAt,
             DateTime? EndedAt,
             double DistanceKm,

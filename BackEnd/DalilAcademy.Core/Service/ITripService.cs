@@ -13,5 +13,7 @@ namespace SafeDrive.Core.Service
 
         Task<PagedResult<TripListItemDto>> GetAllAsync(TripQuery query);
         Task<TripResponseDto> EndAsync(EndTripRequestDto endTripRequest);
+
+        Task<TripDetailsDto> GetDetailsByIdAsync(int id);
     }
 }

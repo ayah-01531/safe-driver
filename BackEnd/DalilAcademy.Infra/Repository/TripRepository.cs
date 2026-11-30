@@ -107,5 +107,14 @@ namespace SafeDrive.Infra.Repository
             dbContext.Trips.Update(trip);
             await dbContext.SaveChangesAsync();
         }
+        public async Task<Trip?> GetDetailsByIdAsync(int id)
+        {
+            return await dbContext.Trips
+                .AsNoTracking()
+                .Include(t => t.Driver)
+                .Include(t => t.Vehicle)
+                .Include(t => t.DrivingEvents.OrderBy(e => e.OccurredAt))
+                .FirstOrDefaultAsync(t => t.Id == id);
+        }
     }
 }

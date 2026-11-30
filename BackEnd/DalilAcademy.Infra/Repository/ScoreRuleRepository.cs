@@ -58,6 +58,7 @@ namespace SafeDrive.Infra.Repository
             await dbContext.SaveChangesAsync();
 
             return true;
+        }
         public  async Task<ScoreRule?> GetByIdAsync(int id)
         {
             return await dbContext.ScoreRules.FindAsync(id);

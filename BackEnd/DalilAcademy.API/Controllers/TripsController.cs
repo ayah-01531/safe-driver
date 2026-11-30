@@ -34,5 +34,12 @@ namespace SafeDrive.API.Controllers
             return Ok(trip);
         }
 
+        [Authorize]
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<TripDetailsDto>> GetDetails(int id)
+        {
+            var trip = await service.GetDetailsByIdAsync(id);
+            return Ok(trip);
+        }
     }
 }

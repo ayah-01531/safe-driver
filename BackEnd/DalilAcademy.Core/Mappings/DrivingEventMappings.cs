@@ -1,0 +1,29 @@
+﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using static SafeDrive.Core.DTOs.DrivingEvent;
+
+namespace SafeDrive.Core.Mappings
+{
+    public static class DrivingEventMappings
+    {
+        public static DrivingEventResponseDto ToDto(this DrivingEvent drivingEvent) { 
+        
+            return new DrivingEventResponseDto( 
+                    drivingEvent.Id,
+                    drivingEvent.TripId,
+                    drivingEvent.Type,
+                    drivingEvent.Severity,
+                    drivingEvent.SpeedKmh,
+                    drivingEvent.Latitude,
+                    drivingEvent.Longitude,
+                    drivingEvent.OccurredAt,
+                    drivingEvent.ReviewStatus,
+                    drivingEvent.IsDisputed
+                );
+        }
+
+    }
+}

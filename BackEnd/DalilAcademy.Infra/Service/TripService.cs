@@ -117,6 +117,31 @@ namespace SafeDrive.Infra.Service
 
             return TripMapping.ToDto(trip);
         }
+
+        public async Task<TripDetailsDto> GetDetailsByIdAsync(int id)
+        {
+            if (currentUser.Id is null)
+            {
+                throw new UnauthorizedException("User is not authenticated.");
+            }
+
+            var trip = await tripRepository.GetDetailsByIdAsync(id);
+
+            if (trip is null)
+            {
+                throw new NotFoundException("The trip was not found.");
+            }
+
+            bool canViewAll = string.Equals(currentUser.Role, "Admin", StringComparison.OrdinalIgnoreCase)
+                           || string.Equals(currentUser.Role, "SafetyManager", StringComparison.OrdinalIgnoreCase);
+
+            if (!canViewAll && trip.DriverId != currentUser.Id.Value)
+            {
+                throw new UnauthorizedException("You are not allowed to view this trip.");
+            }
+
+            return trip.ToDetailsDto();
+        }
     }
 }
  
