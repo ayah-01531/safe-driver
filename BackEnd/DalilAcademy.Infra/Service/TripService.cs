@@ -1,3 +1,5 @@
+﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
 ﻿using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
@@ -5,6 +7,7 @@ using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static SafeDrive.Core.DTOs.Trips;
 
 namespace SafeDrive.Infra.Service
@@ -53,6 +56,13 @@ namespace SafeDrive.Infra.Service
             return TripMapping.ToDto(createdTrip);
         }
 
+        public async Task<PagedResult<TripListItemDto>> GetAllAsync(TripQuery query) {
+            query = query with
+            {
+                Page = Math.Max(1, query.Page),
+                PageSize = Math.Clamp(query.PageSize, 1, 100)
+            };
+
         public async Task<TripResponseDto> EndAsync(EndTripRequestDto endTripRequest)
         {
 
@@ -61,6 +71,23 @@ namespace SafeDrive.Infra.Service
                 throw new UnauthorizedException("User is not authenticated.");
             }
 
+            
+            if (currentUser.Role == "Driver")
+            {
+                query = query with { DriverId = currentUser.Id.Value };
+            }
+
+            var pagedTrips = await tripRepository.GetAllAsync(query);
+
+            var dtoItems = pagedTrips.Items
+            .Select(t => t.ToListItemDto())
+            .ToList();
+
+            return new PagedResult<TripListItemDto>(
+                dtoItems,
+                pagedTrips.TotalCount,
+                pagedTrips.Page,
+                pagedTrips.PageSize);
             var trip = await tripRepository.GetByIdWithEventsAsync(endTripRequest.tripId);
 
             if (trip is null)
