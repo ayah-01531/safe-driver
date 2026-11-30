@@ -9,7 +9,7 @@ namespace SafeDrive.Core.Mappings
 {
     public static class DrivingEventMappings
     {
-        public static DrivingEventResponseDto toDto(DrivingEvent drivingEvent) { 
+        public static DrivingEventResponseDto ToDto(this DrivingEvent drivingEvent) { 
         
             return new DrivingEventResponseDto( 
                     drivingEvent.Id,
