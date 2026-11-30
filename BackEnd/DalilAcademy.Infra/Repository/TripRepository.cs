@@ -29,6 +29,18 @@ namespace SafeDrive.Infra.Repository
                 .AnyAsync(t => t.VehicleId == vehicleId && t.Status == TripStatus.InProgress);
         }
 
+        public async Task<Trip?> getByIdAsync(int id) {
+
+            return await dbContext.Trips.FirstOrDefaultAsync(t => t.Id == id);
+
+        }
+
+        public async Task<Trip?> GetByIdWithEventsAsync(int id)
+        {
+            return await dbContext.Trips
+                .Include(t => t.DrivingEvents)
+                .FirstOrDefaultAsync(t => t.Id == id);
+        }
 
         public async Task<PagedResult<Trip>> GetAllAsync(TripQuery query)
         {
@@ -90,5 +102,10 @@ namespace SafeDrive.Infra.Repository
             return new PagedResult<Trip>(items, totalCount, query.Page, query.PageSize);
         }
 
+        public async Task EndAsync(Trip trip)
+        {
+            dbContext.Trips.Update(trip);
+            await dbContext.SaveChangesAsync();
+        }
     }
 }

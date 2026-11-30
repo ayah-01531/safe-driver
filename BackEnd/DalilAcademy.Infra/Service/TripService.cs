@@ -1,5 +1,7 @@
 ﻿using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Entities;
+﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Mappings;
@@ -12,7 +14,11 @@ namespace SafeDrive.Infra.Service
 {
     public class TripService(ITripRepository tripRepository,
         ICurrentUser currentUser,
-        IVehicleRepository vehicleRepository) : ITripService
+        IVehicleRepository vehicleRepository,
+         IScoreRuleRepository scoreRuleRepository,
+         IScoreCalculator scoreCalculator
+        ) : ITripService
+
     {
 
         public async Task<TripResponseDto> StartAsync(StartTripRequestDto startTripRequest) {
@@ -57,6 +63,8 @@ namespace SafeDrive.Infra.Service
                 PageSize = Math.Clamp(query.PageSize, 1, 100)
             };
 
+        public async Task<TripResponseDto> EndAsync(EndTripRequestDto endTripRequest)
+        {
 
             if (currentUser.Id is null)
             {
@@ -80,6 +88,34 @@ namespace SafeDrive.Infra.Service
                 pagedTrips.TotalCount,
                 pagedTrips.Page,
                 pagedTrips.PageSize);
+            var trip = await tripRepository.GetByIdWithEventsAsync(endTripRequest.tripId);
+
+            if (trip is null)
+            {
+                throw new NotFoundException("The trip was not found.");
+            }
+
+            if (trip.DriverId != currentUser.Id.Value)
+            {
+                throw new UnauthorizedException("You are not allowed to end another driver's trip.");
+            }
+
+            if (trip.Status != TripStatus.InProgress)
+            {
+                throw new ConflictException("This trip is already completed.");
+            }
+
+            var scoreRules = await scoreRuleRepository.GetAllActiveAsync();
+            double score = scoreCalculator.CalculateTripScore(trip.DrivingEvents, scoreRules);
+
+            trip.DistanceKm = endTripRequest.DistanceKm;
+            trip.Score = score;
+            trip.Status = TripStatus.Completed;
+            trip.EndedAt = DateTime.UtcNow;
+
+            await tripRepository.EndAsync(trip);
+
+            return TripMapping.ToDto(trip);
         }
     }
 }

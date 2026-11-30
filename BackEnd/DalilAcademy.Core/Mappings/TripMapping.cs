@@ -34,5 +34,7 @@ namespace SafeDrive.Core.Mappings
             trip.Score,
             trip.Status
         );
+
+        //public static TripUpdateRequestDto(Trip trip) { }
     }
 }

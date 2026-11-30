@@ -25,5 +25,14 @@ namespace SafeDrive.API.Controllers
             var result = await service.GetAllAsync(query);
             return Ok(result);
         }
+
+        [Authorize(Roles = "Driver")]
+        [HttpPatch("end")]
+        public async Task<IActionResult> End([FromBody] EndTripRequestDto endTripRequest)
+        {
+            var trip = await service.EndAsync(endTripRequest);
+            return Ok(trip);
+        }
+
     }
 }
