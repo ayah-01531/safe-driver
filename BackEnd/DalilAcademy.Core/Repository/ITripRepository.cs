@@ -18,5 +18,7 @@ namespace SafeDrive.Core.Repository
         Task EndAsync(Trip trip);
 
         Task<Trip?> GetByIdWithEventsAsync(int id);
+
+        Task<Trip?> GetDetailsByIdAsync(int id);
     }
 }
