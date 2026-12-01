@@ -19,11 +19,22 @@ namespace SafeDrive.Core.Mappings
                     drivingEvent.SpeedKmh,
                     drivingEvent.Latitude,
                     drivingEvent.Longitude,
-                    drivingEvent.OccurredAt,
+                    drivingEvent.OccurredAt.ToUniversalTime(),
                     drivingEvent.ReviewStatus,
                     drivingEvent.IsDisputed
                 );
         }
+        public static DrivingEvent ToEntity(this CreateDrivingEventRequestDto dto) => new()
+        {
+            TripId = dto.TripId,
+            Type = dto.Type,
+            Severity = dto.Severity,
+            SpeedKmh = dto.SpeedKmh,
+            Latitude = dto.Latitude,
+            Longitude = dto.Longitude,
+            OccurredAt = DateTime.UtcNow,
+            ReviewStatus = ReviewStatus.New
+        };
 
     }
 }
