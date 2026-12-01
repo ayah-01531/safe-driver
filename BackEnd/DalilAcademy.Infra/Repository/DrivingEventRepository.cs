@@ -9,20 +9,9 @@ namespace SafeDrive.Infra.Repository
         : IDrivingEventRepository
     {
         public async Task<List<DrivingEvent>> GetDriverEventsAsync(
-            int driverId,
-            List<int> eventIds)
-        {
-            return await dbContext.DrivingEvents
-                .Where(e => e.Trip.DriverId == driverId &&
-                            eventIds.Contains(e.Id))
-                .ToListAsync();
-        }
-
-        public async Task<List<DrivingEvent>> GetDriverEventsAsync(
             int driverId)
         {
             return await dbContext.DrivingEvents
-                .AsNoTracking()
                 .Where(e => e.Trip.DriverId == driverId)
                 .OrderByDescending(e => e.OccurredAt)
                 .ThenByDescending(e => e.Id)

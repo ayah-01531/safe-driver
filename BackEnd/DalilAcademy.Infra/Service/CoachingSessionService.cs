@@ -37,10 +37,12 @@ namespace SafeDrive.Infra.Service
                 throw new NotFoundException("The driver was not found.");
             }
 
-            var events = await drivingEventRepository
-                .GetDriverEventsAsync(
-                    request.DriverId,
-                    request.DrivingEventIds);
+            var driverEvents = await drivingEventRepository
+                .GetDriverEventsAsync(request.DriverId);
+
+            var events = driverEvents
+                .Where(e => request.DrivingEventIds.Contains(e.Id))
+                .ToList();
 
             if (events.Count != request.DrivingEventIds.Count)
             {
