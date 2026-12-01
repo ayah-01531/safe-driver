@@ -17,5 +17,11 @@ namespace SafeDrive.Infra.Repository
                 .ThenByDescending(e => e.Id)
                 .ToListAsync();
         }
+        public async Task<DrivingEvent> CreateDriverEventsAsync(DrivingEvent ev)
+        {
+            dbContext.DrivingEvents.Add(ev);
+            await dbContext.SaveChangesAsync();
+            return ev;
+        }
     }
 }
