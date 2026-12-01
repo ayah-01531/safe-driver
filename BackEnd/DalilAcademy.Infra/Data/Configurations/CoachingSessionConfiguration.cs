@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SafeDrive.Core.Entities;
 using System;
@@ -9,6 +9,8 @@ public class CoachingSessionConfiguration : IEntityTypeConfiguration<CoachingSes
 {
     public void Configure(EntityTypeBuilder<CoachingSession> builder)
     {
+        builder.Property(cs => cs.Status).IsConcurrencyToken();
+
         builder.HasOne(cs => cs.Driver)
                .WithMany(u => u.DriverCoachingSessions)
                .HasForeignKey(cs => cs.DriverId)
