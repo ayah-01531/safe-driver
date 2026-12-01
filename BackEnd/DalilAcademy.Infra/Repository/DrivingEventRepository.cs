@@ -1,12 +1,21 @@
-﻿using SafeDrive.Core.Repository;
+﻿using Microsoft.EntityFrameworkCore;
+using SafeDrive.Core.Entities;
+using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SafeDrive.Infra.Repository
 {
-    public class DrivingEventRepository(AppDbContext dbContext) : IDrivingEventRepository
+    public class DrivingEventRepository(AppDbContext dbContext)
+        : IDrivingEventRepository
     {
+        public async Task<List<DrivingEvent>> GetDriverEventsAsync(
+            int driverId)
+        {
+            return await dbContext.DrivingEvents
+                .Where(e => e.Trip.DriverId == driverId)
+                .OrderByDescending(e => e.OccurredAt)
+                .ThenByDescending(e => e.Id)
+                .ToListAsync();
+        }
     }
 }

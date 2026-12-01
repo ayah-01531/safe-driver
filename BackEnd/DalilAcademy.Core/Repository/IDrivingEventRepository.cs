@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using SafeDrive.Core.Entities;
 
 namespace SafeDrive.Core.Repository
 {
     public interface IDrivingEventRepository
     {
+        Task<List<DrivingEvent>> GetDriverEventsAsync(
+            int driverId);
     }
 }

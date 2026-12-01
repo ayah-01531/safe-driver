@@ -1,12 +1,15 @@
-﻿using SafeDrive.Core.Repository;
+﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SafeDrive.Infra.Repository
 {
-    public class NotificationRepository(AppDbContext dbContext) : INotificationRepository
+    public class NotificationRepository(AppDbContext dbContext)
+        : INotificationRepository
     {
+        public async Task AddAsync(Notification notification)
+        {
+            await dbContext.Notifications.AddAsync(notification);
+        }
     }
 }
