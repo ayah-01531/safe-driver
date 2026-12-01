@@ -2,6 +2,7 @@
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Interfaces;
+using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
 using SafeDrive.Infra.Repository;
@@ -29,7 +30,7 @@ namespace SafeDrive.Infra.Service
                 throw new ConflictException("Events can only be added to a trip that is in progress.");
 
             var entity = dto.ToEntity(tripId);
-            var saved = await DrivingEventRepository.Create(entity);
+            var saved = await DrivingEventRepository.CreateDriverEventsAsync(entity);
 
             return saved.ToDto();
         }

@@ -24,9 +24,9 @@ namespace SafeDrive.Core.Mappings
                     drivingEvent.IsDisputed
                 );
         }
-        public static DrivingEvent ToEntity(this CreateDrivingEventRequestDto dto) => new()
+        public static DrivingEvent ToEntity(this CreateDrivingEventRequestDto dto, int tripId) => new()
         {
-            TripId = dto.TripId,
+            TripId = tripId,
             Type = dto.Type,
             Severity = dto.Severity,
             SpeedKmh = dto.SpeedKmh,
