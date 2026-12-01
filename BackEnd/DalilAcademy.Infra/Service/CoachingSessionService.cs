@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
@@ -12,6 +12,9 @@ namespace SafeDrive.Infra.Service
 {
     public class CoachingSessionService(
         ICoachingSessionRepository coachingSessionRepository,
+        IDriverRepository driverRepository,
+        IDrivingEventRepository drivingEventRepository,
+        INotificationRepository notificationRepository,
         ICurrentUser currentUser,
         IValidator<ScheduleCoachingSessionRequestDto> validator)
         : ICoachingSessionService
@@ -28,13 +31,13 @@ namespace SafeDrive.Infra.Service
 
             await validator.ValidateAndThrowAsync(request);
 
-            if (!await coachingSessionRepository.DriverExistsAsync(
+            if (!await driverRepository.DriverExistsAsync(
                 request.DriverId))
             {
                 throw new NotFoundException("The driver was not found.");
             }
 
-            var events = await coachingSessionRepository
+            var events = await drivingEventRepository
                 .GetDriverEventsAsync(
                     request.DriverId,
                     request.DrivingEventIds);
@@ -68,8 +71,10 @@ namespace SafeDrive.Infra.Service
                 CreatedAt = DateTime.UtcNow
             };
 
+            await notificationRepository.AddAsync(notification);
+
             var createdSession = await coachingSessionRepository
-                .AddAsync(session, notification);
+                .AddAsync(session);
 
             return CoachingSessionMapping.ToDto(createdSession);
         }
@@ -104,12 +109,12 @@ namespace SafeDrive.Infra.Service
                     "Only safety managers can view driver events for coaching.");
             }
 
-            if (!await coachingSessionRepository.DriverExistsAsync(driverId))
+            if (!await driverRepository.DriverExistsAsync(driverId))
             {
                 throw new NotFoundException("The driver was not found.");
             }
 
-            var events = await coachingSessionRepository
+            var events = await drivingEventRepository
                 .GetDriverEventsAsync(driverId);
 
             return events

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
@@ -32,6 +32,13 @@ namespace SafeDrive.Infra.Repository
 
             return new PagedResult<DriverResponse>(items, query.Page, query.PageSize, totalCount);
         }
+        public async Task<bool> DriverExistsAsync(int driverId)
+        {
+            return await dbContext.Users
+                .AnyAsync(u => u.Id == driverId &&
+                               u.Role.Name == "Driver");
+        }
+
         private static IQueryable<User> ApplySort(IQueryable<User> drivers, string? sortBy, bool desc)
         {
             return (sortBy?.ToLower(), desc) switch

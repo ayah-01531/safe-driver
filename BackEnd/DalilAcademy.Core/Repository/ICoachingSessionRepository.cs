@@ -4,18 +4,8 @@ namespace SafeDrive.Core.Repository
 {
     public interface ICoachingSessionRepository
     {
-        Task<bool> DriverExistsAsync(int driverId);
-
-        Task<List<DrivingEvent>> GetDriverEventsAsync(
-            int driverId,
-            List<int> eventIds);
-
-        Task<List<DrivingEvent>> GetDriverEventsAsync(
-            int driverId);
-
         Task<CoachingSession> AddAsync(
-            CoachingSession session,
-            Notification notification);
+            CoachingSession session);
 
         Task<List<CoachingSession>> GetUpcomingAsync(
             int driverId,
