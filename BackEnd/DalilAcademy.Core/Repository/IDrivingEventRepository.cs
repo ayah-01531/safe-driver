@@ -1,4 +1,5 @@
-﻿using SafeDrive.Core.Entities;
+﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
 
 namespace SafeDrive.Core.Repository
 {
@@ -7,5 +8,6 @@ namespace SafeDrive.Core.Repository
         Task<List<DrivingEvent>> GetDriverEventsAsync(int driverId);
         Task<DrivingEvent> CreateDriverEventsAsync(DrivingEvent ev);
         Task<DrivingEvent?> GetByIdAsync(int id);
+        Task<(List<DrivingEvent> Items, int Total)> GetAllAsync(DrivingEventQuery query, int? driverId);
     }
 }
