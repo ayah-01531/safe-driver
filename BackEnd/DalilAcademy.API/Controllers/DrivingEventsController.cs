@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.Service;
+using static SafeDrive.Core.DTOs.DrivingEvent;
 
 namespace SafeDrive.API.Controllers
 {
@@ -8,5 +10,15 @@ namespace SafeDrive.API.Controllers
     [ApiController]
     public class DrivingEventsController (IDrivingEventService service) : ControllerBase
     {
+
+        [Authorize(Roles = "Driver")]
+        [HttpPatch("{id:int}/dispute")]
+        public async Task<ActionResult<DrivingEventResponseDto>> Dispute(
+            int id,
+            [FromBody] DisputeDrivingEventRequestDto request)
+        {
+            var updatedEvent = await service.DisputeAsync(id, request);
+            return Ok(updatedEvent);
+        }
     }
 }
