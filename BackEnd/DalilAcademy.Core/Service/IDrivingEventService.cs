@@ -10,6 +10,8 @@ namespace SafeDrive.Core.Service
         Task<DrivingEventResponseDto> Create(int tripId, CreateDrivingEventRequestDto dto);
         Task<DrivingEventResponseDto> GetByIdAsync(int id);
         Task<PagedResult<DrivingEventResponseDto>> GetAllAsync(DrivingEventQuery query);
+        Task DeleteAsync(int id);
+
 
     }
 }
