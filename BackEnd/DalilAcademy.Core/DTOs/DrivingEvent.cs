@@ -5,8 +5,7 @@ using System.Text;
 
 namespace SafeDrive.Core.DTOs
 {
-    public class DrivingEvent
-    {
+    
         public record CreateDrivingEventRequestDto(
             int TripId,
             EventType Type,
@@ -57,5 +56,8 @@ namespace SafeDrive.Core.DTOs
             ReviewStatus ReviewStatus,
             string? ReviewNote
         );
-    }
+        public record DrivingEventQuery(string? Search = null, EventType? Type = null, EventSeverity? Severity = null, ReviewStatus? Status = null,
+                                         int? DriverId = null, int? LastDays = null, int Page = 1, int PageSize = 10);
+
+    
 }
