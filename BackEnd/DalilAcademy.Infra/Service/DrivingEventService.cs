@@ -34,5 +34,15 @@ namespace SafeDrive.Infra.Service
 
             return saved.ToDto();
         }
+        public async Task<DrivingEventResponseDto> GetByIdAsync(int id)
+        {
+            var drivingEvent = await DrivingEventRepository.GetByIdAsync(id)
+                ?? throw new NotFoundException($"Driving event {id} was not found.");
+
+            if (drivingEvent.Trip.DriverId != currentUser.Id)
+                throw new NotFoundException($"Driving event {id} was not found.");
+
+            return drivingEvent.ToDto();
+        }
     }
 }
