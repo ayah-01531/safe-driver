@@ -8,6 +8,7 @@ namespace SafeDrive.Core.Service
     public interface IDrivingEventService
     {
         Task<DrivingEventResponseDto> Create(int tripId, CreateDrivingEventRequestDto dto);
+        Task<DrivingEventResponseDto> GetByIdAsync(int id);
 
     }
 }
