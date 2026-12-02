@@ -18,12 +18,13 @@ namespace SafeDrive.Infra.Repository
         }
 
         public async Task<DrivingEvent?> GetDrivingEventByIdAsync(int id) {
-           var drivingEvent = await dbContext.DrivingEvents.FindAsync(id);
-            return drivingEvent;
+           return await dbContext.DrivingEvents
+                .Include(e => e.Trip)
+                .FirstOrDefaultAsync(e => e.Id == id);
         }
 
         public async Task UpdateAsync(DrivingEvent drivingEvent) {
-            dbContext.Update(drivingEvent);
+            dbContext.DrivingEvents.Update(drivingEvent);
             await dbContext.SaveChangesAsync();
         }
 

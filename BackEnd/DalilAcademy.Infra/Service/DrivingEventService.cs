@@ -1,4 +1,5 @@
 ﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Mappings;
@@ -12,8 +13,7 @@ using static SafeDrive.Core.DTOs.DrivingEvent;
 namespace SafeDrive.Infra.Service
 {
     public class DrivingEventService(IDrivingEventRepository drivingEventRepository,
-        ICurrentUser currentUser,
-        ITripRepository tripRepository
+        ICurrentUser currentUser
         ) : IDrivingEventService
     {
 
@@ -28,20 +28,21 @@ namespace SafeDrive.Infra.Service
                 throw new NotFoundException("The Event is not found");
             }
 
-            var trip = await tripRepository.getByIdAsync(drivingEvent.Id);
-            if(trip is null)
-            {
-                throw new NotFoundException("the event is not assigned to any trip");
-            }
-            if (currentUser.Id.Value != trip.DriverId)
+            if (currentUser.Id.Value != drivingEvent.Trip.DriverId)
             {
                 throw new UnauthorizedException("You are not authorized");
             }
 
+            if (drivingEvent.IsDisputed || drivingEvent.ReviewStatus == ReviewStatus.Dismissed)
+            {
+                throw new ConflictException("This event has already been disputed or dismissed.");
+            }
+
+
             drivingEvent.IsDisputed = true;
-            drivingEvent.DisputedAt = DateTime.Now;
-            drivingEvent.DisputeReason = disputeDrivingEventRequestDto.DisputeReason;
-            drivingEvent.ReviewStatus = Core.Enums.ReviewStatus.Disputed;
+            drivingEvent.DisputedAt = DateTime.UtcNow;
+            drivingEvent.DisputeReason = disputeDrivingEventRequestDto.DisputeReason.Trim();
+            drivingEvent.ReviewStatus = ReviewStatus.Disputed;
 
             await drivingEventRepository.UpdateAsync(drivingEvent);
          
