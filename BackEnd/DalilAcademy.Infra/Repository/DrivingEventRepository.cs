@@ -22,7 +22,7 @@ namespace SafeDrive.Infra.Repository
             return drivingEvent;
         }
 
-        public async Task Update(DrivingEvent drivingEvent) {
+        public async Task UpdateAsync(DrivingEvent drivingEvent) {
             dbContext.Update(drivingEvent);
             await dbContext.SaveChangesAsync();
         }

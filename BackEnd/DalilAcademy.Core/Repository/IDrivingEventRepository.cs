@@ -13,7 +13,7 @@ namespace SafeDrive.Core.Repository
 
         Task<DrivingEvent?> GetDrivingEventByIdAsync(int id);
 
-        Task Update(DrivingEvent drivingEvent);
+        Task UpdateAsync(DrivingEvent drivingEvent);
 
     }
 }

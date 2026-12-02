@@ -56,22 +56,20 @@ namespace SafeDrive.Infra.Service
             return TripMapping.ToDto(createdTrip);
         }
 
-        public async Task<PagedResult<TripListItemDto>> GetAllAsync(TripQuery query) {
+        public async Task<PagedResult<TripListItemDto>> GetAllAsync(TripQuery query)
+        {
             query = query with
             {
                 Page = Math.Max(1, query.Page),
                 PageSize = Math.Clamp(query.PageSize, 1, 100)
             };
 
-        public async Task<TripResponseDto> EndAsync(EndTripRequestDto endTripRequest)
-        {
-
             if (currentUser.Id is null)
             {
                 throw new UnauthorizedException("User is not authenticated.");
             }
 
-            
+
             if (currentUser.Role == "Driver")
             {
                 query = query with { DriverId = currentUser.Id.Value };
@@ -88,6 +86,16 @@ namespace SafeDrive.Infra.Service
                 pagedTrips.TotalCount,
                 pagedTrips.Page,
                 pagedTrips.PageSize);
+        
+        }
+        public async Task<TripResponseDto> EndAsync(EndTripRequestDto endTripRequest)
+        {
+
+            if (currentUser.Id is null) 
+            {
+                throw new UnauthorizedException("You are not authorized");
+            }
+
             var trip = await tripRepository.GetByIdWithEventsAsync(endTripRequest.tripId);
 
             if (trip is null)
