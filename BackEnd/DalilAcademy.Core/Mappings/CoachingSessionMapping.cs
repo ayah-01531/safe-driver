@@ -15,6 +15,7 @@ namespace SafeDrive.Core.Mappings
                 session.ScheduledAt,
                 session.Topic,
                 session.Status,
+                session.Notes,
                 session.DrivingEvents
                     .OrderByDescending(e => e.OccurredAt)
                     .ThenByDescending(e => e.Id)

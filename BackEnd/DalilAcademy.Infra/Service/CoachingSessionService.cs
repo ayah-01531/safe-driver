@@ -81,6 +81,103 @@ namespace SafeDrive.Infra.Service
             return CoachingSessionMapping.ToDto(createdSession);
         }
 
+        public async Task<CoachingSessionResponseDto> CompleteAsync(
+            int sessionId,
+            CompleteCoachingSessionRequestDto request)
+        {
+            var session = await GetSessionForStatusUpdateAsync(sessionId);
+
+            if (string.IsNullOrWhiteSpace(request.Notes))
+            {
+                throw new ValidationException(new[]
+                {
+                    new FluentValidation.Results.ValidationFailure(
+                        nameof(request.Notes),
+                        "Notes are required to complete a coaching session.")
+                });
+            }
+
+            session.Status = CoachingSessionStatus.Completed;
+            session.Notes = request.Notes.Trim();
+
+            await coachingSessionRepository.UpdateAsync(session);
+
+            return CoachingSessionMapping.ToDto(session);
+        }
+
+        public async Task<CoachingSessionResponseDto> MarkMissedAsync(
+            int sessionId)
+        {
+            var session = await GetSessionForStatusUpdateAsync(sessionId);
+
+            session.Status = CoachingSessionStatus.Missed;
+
+            await coachingSessionRepository.UpdateAsync(session);
+
+            return CoachingSessionMapping.ToDto(session);
+        }
+
+        public async Task<List<CoachingSessionResponseDto>>
+            GetMySessionsAsync()
+        {
+            if (currentUser.Id is null ||
+                currentUser.Role != "SafetyManager")
+            {
+                throw new UnauthorizedException(
+                    "Only safety managers can view their coaching sessions.");
+            }
+
+            var sessions = await coachingSessionRepository
+                .GetByManagerIdAsync(currentUser.Id.Value);
+
+            return sessions
+                .Select(CoachingSessionMapping.ToDto)
+                .ToList();
+        }
+
+        private async Task<CoachingSession> GetSessionForStatusUpdateAsync(
+            int sessionId)
+        {
+            if (currentUser.Id is null ||
+                currentUser.Role != "SafetyManager")
+            {
+                throw new UnauthorizedException(
+                    "Only safety managers can update coaching sessions.");
+            }
+
+            var session = await coachingSessionRepository
+                .GetByIdAsync(sessionId);
+
+            if (session is null ||
+                session.ManagerId != currentUser.Id.Value)
+            {
+                throw new NotFoundException(
+                    "The coaching session was not found.");
+            }
+
+            if (session.Status != CoachingSessionStatus.Scheduled)
+            {
+                throw new ValidationException(new[]
+                {
+                    new FluentValidation.Results.ValidationFailure(
+                        nameof(session.Status),
+                        "Only scheduled coaching sessions can be updated.")
+                });
+            }
+
+            if (session.ScheduledAt > DateTime.UtcNow)
+            {
+                throw new ValidationException(new[]
+                {
+                    new FluentValidation.Results.ValidationFailure(
+                        nameof(session.ScheduledAt),
+                        "The scheduled session time has not been reached.")
+                });
+            }
+
+            return session;
+        }
+
         public async Task<List<CoachingSessionResponseDto>>
             GetMyUpcomingAsync()
         {
