@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Interfaces;
@@ -10,12 +11,33 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using static SafeDrive.Core.DTOs.DrivingEvent;
 
 namespace SafeDrive.Infra.Service
 {
-    public class DrivingEventService(IDrivingEventRepository DrivingEventRepository,ICurrentUser currentUser,ITripRepository tripRepository,IValidator<CreateDrivingEventRequestDto>validator) : IDrivingEventService
+    public class DrivingEventService(IDrivingEventRepository DrivingEventRepository,ICurrentUser currentUser,ITripRepository tripRepository,IValidator<CreateDrivingEventRequestDto>validator,IValidator<DrivingEventQuery> queryValidator) : IDrivingEventService
     {
+        public async Task<PagedResult<DrivingEventResponseDto>> GetAllAsync(DrivingEventQuery query)
+        {
+            if (currentUser.Id is null)
+            {
+                throw new UnauthorizedException("User is not authenticated.");
+            }
+
+            await queryValidator.ValidateAndThrowAsync(query);
+
+            int? driverId = query.DriverId;
+
+            if (currentUser.Role == "Driver")
+            {
+                driverId = currentUser.Id.Value;
+            }
+
+            var (items, total) = await DrivingEventRepository.GetAllAsync(query, driverId);
+
+            var response = items.Select(e => e.ToDto()).ToList();
+
+            return new PagedResult<DrivingEventResponseDto>(response, total, query.Page, query.PageSize);
+        }
         public async Task<DrivingEventResponseDto> Create(int tripId, CreateDrivingEventRequestDto dto)
         {
             await validator.ValidateAndThrowAsync(dto);
