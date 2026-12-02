@@ -18,7 +18,7 @@ namespace SafeDrive.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
         [HttpGet("{id:int}")]
-        [Authorize]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<DrivingEventResponseDto>> GetById(int tripId, int id)
         {
             return Ok(await service.GetByIdAsync(id));
@@ -28,6 +28,13 @@ namespace SafeDrive.API.Controllers
         public async Task<ActionResult<PagedResult<DrivingEventResponseDto>>> GetAll([FromQuery] DrivingEventQuery query)
         {
             return Ok(await service.GetAllAsync(query));
+        }
+        [HttpDelete("/api/events/{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await service.DeleteAsync(id);
+            return NoContent(); 
         }
 
     }
