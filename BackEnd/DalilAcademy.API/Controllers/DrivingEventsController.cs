@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Service;
-using static SafeDrive.Core.DTOs.DrivingEvent;
 
 namespace SafeDrive.API.Controllers
 {
@@ -20,6 +20,15 @@ namespace SafeDrive.API.Controllers
         [HttpGet("{id:int}")]
         [Authorize]
         public async Task<ActionResult<DrivingEventResponseDto>> GetById(int tripId, int id)
-           => Ok(await service.GetByIdAsync(id));
+        {
+            return Ok(await service.GetByIdAsync(id));
+        }
+        [HttpGet("events")]
+        [Authorize(Roles = "Admin,Driver")]
+        public async Task<ActionResult<PagedResult<DrivingEventResponseDto>>> GetAll([FromQuery] DrivingEventQuery query)
+        {
+            return Ok(await service.GetAllAsync(query));
+        }
+
     }
 }
