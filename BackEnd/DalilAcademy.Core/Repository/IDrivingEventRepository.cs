@@ -9,5 +9,6 @@ namespace SafeDrive.Core.Repository
         Task<DrivingEvent> CreateDriverEventsAsync(DrivingEvent ev);
         Task<DrivingEvent?> GetByIdAsync(int id);
         Task<(List<DrivingEvent> Items, int Total)> GetAllAsync(DrivingEventQuery query, int? driverId);
+        Task DeleteAsync(DrivingEvent ev);
     }
 }
