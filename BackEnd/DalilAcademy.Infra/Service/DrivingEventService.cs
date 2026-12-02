@@ -66,5 +66,17 @@ namespace SafeDrive.Infra.Service
 
             return drivingEvent.ToDto();
         }
+        public async Task DeleteAsync(int id)
+        {
+            var drivingEvent = await DrivingEventRepository.GetByIdAsync(id);
+
+            if (drivingEvent is null)
+            {
+                throw new NotFoundException("The driving event was not found.");
+            }
+
+            await DrivingEventRepository.DeleteAsync(drivingEvent);
+        }
+
     }
 }
