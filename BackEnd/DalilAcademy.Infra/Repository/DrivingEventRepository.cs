@@ -68,5 +68,10 @@ namespace SafeDrive.Infra.Repository
 
             return (items, total);
         }
+        public async Task DeleteAsync(DrivingEvent ev)
+        {
+            dbContext.DrivingEvents.Remove(ev);
+            await dbContext.SaveChangesAsync();
+        }
     }
 }
