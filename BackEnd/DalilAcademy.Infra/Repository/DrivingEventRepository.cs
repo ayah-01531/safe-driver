@@ -23,5 +23,9 @@ namespace SafeDrive.Infra.Repository
             await dbContext.SaveChangesAsync();
             return ev;
         }
+        public async Task<DrivingEvent?> GetByIdAsync(int id)
+        {
+            return await dbContext.DrivingEvents.Include(e => e.Trip).FirstOrDefaultAsync(e => e.Id == id);
+        }
     }
 }
