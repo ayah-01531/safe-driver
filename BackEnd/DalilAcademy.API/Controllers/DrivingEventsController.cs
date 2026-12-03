@@ -21,6 +21,14 @@ namespace SafeDrive.API.Controllers
             return Ok(updatedEvent);
         }
 
-
+        [Authorize(Roles = "Admin,SafetyManager")]
+        [HttpPatch("{id:int}/review")]
+        public async Task<ActionResult<DrivingEventResponseDto>> Review(
+        int id,
+        [FromBody] ReviewDrivingEventRequestDto request)
+        {
+            var updatedEvent = await service.ReviewAsync(id, request);
+            return Ok(updatedEvent);
+        }
     }
 }
