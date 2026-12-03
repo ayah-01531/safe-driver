@@ -11,8 +11,9 @@ namespace SafeDrive.API.Controllers
     public class DrivingEventsController (IDrivingEventService service) : ControllerBase
     {
         [HttpPost]
-        public async Task<ActionResult<DrivingEventResponseDto>> Create(
-           int tripId, CreateDrivingEventRequestDto request)
+        [Authorize(Roles = "Driver")]
+
+        public async Task<ActionResult<DrivingEventResponseDto>> Create( int tripId, CreateDrivingEventRequestDto request)
         {
             var created = await service.Create(tripId, request);
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
@@ -25,11 +26,11 @@ namespace SafeDrive.API.Controllers
         }
         [HttpGet("events")]
         [Authorize(Roles = "Admin,Driver")]
-        public async Task<ActionResult<PagedResult<DrivingEventResponseDto>>> GetAll([FromQuery] DrivingEventQuery query)
+        public async Task<ActionResult<PagedResult<DrivingEventListItemDto>>> GetAll([FromQuery] DrivingEventQuery query)
         {
             return Ok(await service.GetAllAsync(query));
         }
-        [HttpDelete("/api/events/{id:int}")]
+        [HttpDelete("{id:int}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
