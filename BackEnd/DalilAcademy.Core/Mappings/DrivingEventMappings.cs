@@ -14,8 +14,6 @@ namespace SafeDrive.Core.Mappings
             return new DrivingEventResponseDto( 
                     drivingEvent.Id,
                     drivingEvent.TripId,
-                    drivingEvent.Trip.Driver.FullName,
-                    drivingEvent.Trip.Vehicle.PlateNumber,
                     drivingEvent.Type,
                     drivingEvent.Severity,
                     drivingEvent.SpeedKmh,
@@ -26,6 +24,15 @@ namespace SafeDrive.Core.Mappings
                     drivingEvent.IsDisputed
                 );
         }
+
+        public static DrivingEventListItemDto ToListItemDto(this DrivingEvent e) => new(
+            e.Id,
+            e.TripId,
+            e.Trip.Driver.FullName,
+            e.Trip.Vehicle.PlateNumber,
+            e.Type, e.Severity, e.SpeedKmh,
+            e.Latitude, e.Longitude, e.OccurredAt,
+            e.ReviewStatus, e.IsDisputed);
         public static DrivingEvent ToEntity(this CreateDrivingEventRequestDto dto, int tripId) => new()
         {
             TripId = tripId,

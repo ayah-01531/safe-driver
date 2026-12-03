@@ -14,12 +14,24 @@ namespace SafeDrive.Core.DTOs
         double Latitude,
         double Longitude
     );
-
-    public record DrivingEventResponseDto(
+    public record DrivingEventListItemDto(
     int Id,
     int TripId,
     string DriverName,
     string PlateNumber,
+    EventType Type,
+    EventSeverity Severity,
+    double SpeedKmh,
+    double Latitude,
+    double Longitude,
+    DateTime OccurredAt,
+    ReviewStatus ReviewStatus,
+    bool IsDisputed
+);
+
+    public record DrivingEventResponseDto(
+    int Id,
+    int TripId,
     EventType Type,
     EventSeverity Severity,
     double SpeedKmh,
