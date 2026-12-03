@@ -8,8 +8,7 @@ namespace SafeDrive.Infra.Repository
 {
     public class DrivingEventRepository(AppDbContext dbContext): IDrivingEventRepository
     {
-        public async Task<List<DrivingEvent>> GetDriverEventsAsync(
-            int driverId)
+        public async Task<List<DrivingEvent>> GetDriverEventsAsync( int driverId)
         {
             return await dbContext.DrivingEvents
                 .Where(e => e.Trip.DriverId == driverId)
@@ -25,7 +24,7 @@ namespace SafeDrive.Infra.Repository
         }
         public async Task<DrivingEvent?> GetByIdAsync(int id)
         {
-            return await dbContext.DrivingEvents.Include(e => e.Trip).FirstOrDefaultAsync(e => e.Id == id);
+            return await dbContext.DrivingEvents.Include(e => e.Trip).ThenInclude(t => t.Driver).Include(e => e.Trip).ThenInclude(t => t.Vehicle).FirstOrDefaultAsync(e => e.Id == id);
         }
         public async Task<(List<DrivingEvent> Items, int Total)> GetAllAsync(DrivingEventQuery query, int? driverId)
         {
