@@ -1,9 +1,9 @@
-﻿using SafeDrive.Core.Entities;
+﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using static SafeDrive.Core.DTOs.DrivingEvent;
 
 namespace SafeDrive.Core.Mappings
 {
@@ -14,6 +14,8 @@ namespace SafeDrive.Core.Mappings
             return new DrivingEventResponseDto( 
                     drivingEvent.Id,
                     drivingEvent.TripId,
+                    drivingEvent.Trip.Driver.FullName,
+                    drivingEvent.Trip.Vehicle.PlateNumber,
                     drivingEvent.Type,
                     drivingEvent.Severity,
                     drivingEvent.SpeedKmh,
