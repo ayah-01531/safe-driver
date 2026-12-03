@@ -16,7 +16,7 @@ namespace SafeDrive.Infra.Service
 {
     public class DrivingEventService(IDrivingEventRepository DrivingEventRepository,ICurrentUser currentUser,ITripRepository tripRepository,IValidator<CreateDrivingEventRequestDto>validator,IValidator<DrivingEventQuery> queryValidator) : IDrivingEventService
     {
-        public async Task<PagedResult<DrivingEventResponseDto>> GetAllAsync(DrivingEventQuery query)
+        public async Task<PagedResult<DrivingEventListItemDto>> GetAllAsync(DrivingEventQuery query)
         {
             if (currentUser.Id is null)
             {
@@ -34,9 +34,9 @@ namespace SafeDrive.Infra.Service
 
             var (items, total) = await DrivingEventRepository.GetAllAsync(query, driverId);
 
-            var response = items.Select(e => e.ToDto()).ToList();
+            var response = items.Select(e => e.ToListItemDto()).ToList();
 
-            return new PagedResult<DrivingEventResponseDto>(response, total, query.Page, query.PageSize);
+            return new PagedResult<DrivingEventListItemDto>(response, total, query.Page, query.PageSize);
         }
         public async Task<DrivingEventResponseDto> Create(int tripId, CreateDrivingEventRequestDto dto)
         {
@@ -53,11 +53,8 @@ namespace SafeDrive.Infra.Service
 
             var entity = dto.ToEntity(tripId);
             var saved = await DrivingEventRepository.CreateDriverEventsAsync(entity);
-            var full = await DrivingEventRepository.GetByIdAsync(saved.Id)
-                  ?? throw new NotFoundException("The driving event was not found.");
-
-
-            return full.ToDto();
+           
+            return saved.ToDto();
         }
         public async Task<DrivingEventResponseDto> GetByIdAsync(int id)
         {
