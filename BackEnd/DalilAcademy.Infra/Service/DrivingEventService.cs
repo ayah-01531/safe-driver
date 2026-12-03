@@ -42,10 +42,10 @@ namespace SafeDrive.Infra.Service
         {
             await validator.ValidateAndThrowAsync(dto);
 
-            var trip = await tripRepository.getByIdAsync(tripId)//404
+            var trip = await tripRepository.getByIdAsync(tripId)
                 ?? throw new NotFoundException($"Trip {tripId} was not found.");
 
-            if (trip.DriverId != currentUser.Id)//404
+            if (trip.DriverId != currentUser.Id)
                 throw new NotFoundException($"Trip {tripId} was not found.");
 
             if (trip.Status != TripStatus.InProgress)//409
@@ -53,8 +53,11 @@ namespace SafeDrive.Infra.Service
 
             var entity = dto.ToEntity(tripId);
             var saved = await DrivingEventRepository.CreateDriverEventsAsync(entity);
+            var full = await DrivingEventRepository.GetByIdAsync(saved.Id)
+                  ?? throw new NotFoundException("The driving event was not found.");
 
-            return saved.ToDto();
+
+            return full.ToDto();
         }
         public async Task<DrivingEventResponseDto> GetByIdAsync(int id)
         {
