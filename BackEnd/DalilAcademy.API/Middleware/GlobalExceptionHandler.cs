@@ -14,6 +14,7 @@ namespace SafeDrive.API.Middleware
         {
             var (status, title) = exception switch
             {
+                BadRequestException =>(400, "Bad Request"),
                 ValidationException => (400, "Validation failed"),
                 ArgumentException => (400, "Invalid request"),
                 EndOfStreamException => (400, "Invalid image file"),
