@@ -20,5 +20,7 @@ namespace SafeDrive.API.Controllers
             var updatedEvent = await service.DisputeAsync(id, request);
             return Ok(updatedEvent);
         }
+
+
     }
 }
