@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Service;
 using static SafeDrive.Core.DTOs.DrivingEvent;
 
@@ -10,6 +11,34 @@ namespace SafeDrive.API.Controllers
     [ApiController]
     public class DrivingEventsController (IDrivingEventService service) : ControllerBase
     {
+        [HttpPost]
+        [Authorize(Roles = "Driver")]
+
+        public async Task<ActionResult<DrivingEventResponseDto>> Create( int tripId, CreateDrivingEventRequestDto request)
+        {
+            var created = await service.Create(tripId, request);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        }
+        [HttpGet("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<DrivingEventResponseDto>> GetById(int tripId, int id)
+        {
+            return Ok(await service.GetByIdAsync(id));
+        }
+        [HttpGet("events")]
+        [Authorize(Roles = "Admin,Driver")]
+        public async Task<ActionResult<PagedResult<DrivingEventListItemDto>>> GetAll([FromQuery] DrivingEventQuery query)
+        {
+            return Ok(await service.GetAllAsync(query));
+        }
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await service.DeleteAsync(id);
+            return NoContent(); 
+        }
+
 
         [Authorize(Roles = "Driver")]
         [HttpPatch("{id:int}/dispute")]
