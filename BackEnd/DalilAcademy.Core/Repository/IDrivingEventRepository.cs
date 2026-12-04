@@ -1,5 +1,10 @@
 ﻿using SafeDrive.Core.DTOs;
-using SafeDrive.Core.Entities;
+
+﻿using SafeDrive.Core.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
 
 namespace SafeDrive.Core.Repository
 {
@@ -10,5 +15,8 @@ namespace SafeDrive.Core.Repository
         Task<DrivingEvent?> GetByIdAsync(int id);
         Task<(List<DrivingEvent> Items, int Total)> GetAllAsync(DrivingEventQuery query, int? driverId);
         Task DeleteAsync(DrivingEvent ev);
+        Task UpdateAsync(DrivingEvent drivingEvent);
+
     }
 }
+

@@ -11,6 +11,8 @@ namespace SafeDrive.Core.DTOs
             List<int> DrivingEventIds
         );
 
+        public record CompleteCoachingSessionRequestDto(string Notes);
+
         public record CoachingSessionResponseDto(
             int Id,
             int DriverId,
@@ -18,6 +20,7 @@ namespace SafeDrive.Core.DTOs
             DateTime ScheduledAt,
             string Topic,
             CoachingSessionStatus Status,
+            string? Notes,
             List<CoachingEventResponseDto> DrivingEvents
         );
 

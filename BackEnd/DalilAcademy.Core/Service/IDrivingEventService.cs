@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using static SafeDrive.Core.DTOs.DrivingEvent;
 
 namespace SafeDrive.Core.Service
 {
@@ -12,6 +13,8 @@ namespace SafeDrive.Core.Service
         Task<PagedResult<DrivingEventResponseDto>> GetAllAsync(DrivingEventQuery query);
         Task DeleteAsync(int id);
 
+        Task<DrivingEventResponseDto> DisputeAsync(int eventId, DisputeDrivingEventRequestDto disputeDrivingEventRequestDto);
 
+        Task<DrivingEventResponseDto> ReviewAsync(int eventId, ReviewDrivingEventRequestDto disputeDrivingEventRequestDto);
     }
 }
