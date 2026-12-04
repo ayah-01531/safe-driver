@@ -31,5 +31,21 @@ namespace SafeDrive.Infra.Service
 
             return Math.Max(0.0, maxScore - totalPenalty);
         }
+
+        public double CalculateDriverScore(List<Trip> trips) {
+            var validTrips = trips
+                .Where(t => t.DistanceKm > 0)
+                .ToList();
+
+            double totalDistance = validTrips.Sum(t => t.DistanceKm);
+
+            if (totalDistance == 0)
+                return 0.0;
+
+            double weightedScore = validTrips.Sum(
+                t => t.Score * t.DistanceKm);
+
+            return weightedScore / totalDistance;
+        }
     }
 }

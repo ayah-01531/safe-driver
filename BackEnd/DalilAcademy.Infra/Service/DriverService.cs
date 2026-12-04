@@ -4,7 +4,7 @@ using SafeDrive.Core.Service;
 
 namespace SafeDrive.Infra.Service
 {
-    public class DriverService (IDriverRepository driverrepository): IDriverService
+    public class DriverService (IDriverRepository driverrepository, ITripRepository tripRepository): IDriverService
     {
         public  Task<PagedResult<DriverResponse>> GetDriverAsync(DriverQuery query)
         {
@@ -15,5 +15,7 @@ namespace SafeDrive.Infra.Service
             };
             return driverrepository.GetAll(normalized);  
         }
+
+
     }
 }
