@@ -40,7 +40,7 @@ namespace SafeDrive.Infra.Service
             double totalDistance = validTrips.Sum(t => t.DistanceKm);
 
             if (totalDistance == 0)
-                return 0.0;
+                return -1;
 
             double weightedScore = validTrips.Sum(
                 t => t.Score * t.DistanceKm);

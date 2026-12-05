@@ -8,6 +8,6 @@ namespace SafeDrive.Core.Service
 {
     public interface IDriverScoreHistoryService
     {
-       Task<double> AddDriverScore(int driverId);
+       Task AddDriverScore(int driverId);
     }
 }

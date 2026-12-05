@@ -16,14 +16,16 @@ namespace SafeDrive.Infra.Service
         ) : IDriverScoreHistoryService
     {
 
-        public async Task<double> AddDriverScore(int driverId)
+        public async Task AddDriverScore(int driverId)
         {
             var user = await userRepository.GetByIdAsync(driverId);
             if (user is null) {
                 throw new NotFoundException("user is not found");
             }
+
             TripQuery query = new TripQuery()
             {
+                DriverId = driverId,
                 FromDate = DateTime.UtcNow.AddDays(-30),
                 ToDate = DateTime.UtcNow,
                 Page = 1,
@@ -33,13 +35,18 @@ namespace SafeDrive.Infra.Service
             var trips = await tripRepository.GetAllAsync(query);
             if (trips is null)
             {
-                return -1;
+                return;
             }
             double score = scoreCalculator.CalculateDriverScore(trips.Items);
+            if (score == -1) { 
+                return;
+            }
 
             await DriverScoreHistoryRepository.AddAsync(new CreateDriverScoreHistoryDto( driverId, DateOnly.FromDateTime(DateTime.UtcNow), score ));
-
-            return score;
+            
+            user.CurrentScore = score;
+            await userRepository.UpdateAsync(user);
+            
         }
     }
 }
