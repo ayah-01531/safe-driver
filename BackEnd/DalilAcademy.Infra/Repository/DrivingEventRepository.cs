@@ -3,6 +3,7 @@ using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
+using static SafeDrive.Core.DTOs.DrivingEventDTOs;
 namespace SafeDrive.Infra.Repository
 {
     public class DrivingEventRepository(AppDbContext dbContext): IDrivingEventRepository
@@ -15,7 +16,7 @@ namespace SafeDrive.Infra.Repository
                 .ThenByDescending(e => e.Id)
                 .ToListAsync();
         }
-        public async Task<DrivingEvent> CreateDriverEventsAsync(DrivingEvent ev)
+        public async Task<Core.Entities.DrivingEvent> CreateDriverEventsAsync(DrivingEvent ev)
         {
             dbContext.DrivingEvents.Add(ev);
             await dbContext.SaveChangesAsync();

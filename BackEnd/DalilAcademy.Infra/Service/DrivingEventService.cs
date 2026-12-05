@@ -12,7 +12,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using static SafeDrive.Core.DTOs.DrivingEvent;
+using static SafeDrive.Core.DTOs.DrivingEventDTOs;
+
 
 namespace SafeDrive.Infra.Service
 {
@@ -85,13 +86,13 @@ namespace SafeDrive.Infra.Service
             }
 
             await DrivingEventRepository.DeleteAsync(drivingEvent);
-
+        }
         public async Task<DrivingEventResponseDto> DisputeAsync(int eventId, DisputeDrivingEventRequestDto disputeDrivingEventRequestDto) {
             if (currentUser.Id is null || currentUser.Role != "Driver") {
                 throw new UnauthorizedException("You are not authorized");
             }
             
-            var drivingEvent = await drivingEventRepository.GetByIdAsync(eventId);
+            var drivingEvent = await DrivingEventRepository.GetByIdAsync(eventId);
 
             if (drivingEvent is null) {
                 throw new NotFoundException("The Event is not found");
@@ -116,7 +117,7 @@ namespace SafeDrive.Infra.Service
             drivingEvent.DisputeReason = disputeDrivingEventRequestDto.DisputeReason.Trim();
             drivingEvent.ReviewStatus = ReviewStatus.Disputed;
 
-            await drivingEventRepository.UpdateAsync(drivingEvent);
+            await DrivingEventRepository.UpdateAsync(drivingEvent);
          
            return drivingEvent.ToDto();
 
@@ -140,7 +141,7 @@ namespace SafeDrive.Infra.Service
             {
                 throw new BadRequestException("You must write the reason for dismiss.");
             }
-            var drivingEvent = await drivingEventRepository.GetByIdAsync(eventId);
+            var drivingEvent = await DrivingEventRepository.GetByIdAsync(eventId);
 
             if (drivingEvent is null)
             {
@@ -152,7 +153,7 @@ namespace SafeDrive.Infra.Service
             drivingEvent.ReviewNote = reviewDrivingEventRequestDto.ReviewNote?.Trim();
             drivingEvent.ReviewStatus = reviewDrivingEventRequestDto.ReviewStatus;
 
-            await drivingEventRepository.UpdateAsync(drivingEvent);
+            await DrivingEventRepository.UpdateAsync(drivingEvent);
 
             var trip = await tripRepository.GetByIdWithEventsAsync(drivingEvent.TripId);
             if (trip is not null && trip.Status == TripStatus.Completed)

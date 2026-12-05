@@ -1,4 +1,5 @@
 ﻿using SafeDrive.Core.Enums;
+using static SafeDrive.Core.DTOs.DrivingEventDTOs;
 //using static SafeDrive.Core.DTOs.;
 
 namespace SafeDrive.Core.DTOs

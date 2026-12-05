@@ -143,7 +143,7 @@ namespace SafeDrive.API
 
 
             builder.Services.AddAuthorization();
-
+            //builder.Services.AddValidatorsFromAssemblyContaining<DrivingEventQueryValidator>();
 
             var app = builder.Build();
 

@@ -3,6 +3,7 @@ using SafeDrive.Core.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using static SafeDrive.Core.DTOs.DrivingEventDTOs;
 
 namespace SafeDrive.Core.Validators
 {
@@ -17,6 +18,7 @@ namespace SafeDrive.Core.Validators
             RuleFor(x => x.Severity).IsInEnum().When(x => x.Severity.HasValue);
             RuleFor(x => x.Status).IsInEnum().When(x => x.Status.HasValue);
         }
+
 
     }
 }

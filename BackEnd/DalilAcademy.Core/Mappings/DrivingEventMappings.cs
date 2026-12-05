@@ -4,6 +4,7 @@ using SafeDrive.Core.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using static SafeDrive.Core.DTOs.DrivingEventDTOs;
 
 namespace SafeDrive.Core.Mappings
 {
