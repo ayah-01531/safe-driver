@@ -45,6 +45,7 @@ namespace SafeDrive.Infra.Service
             await DriverScoreHistoryRepository.AddAsync(new CreateDriverScoreHistoryDto( driverId, DateOnly.FromDateTime(DateTime.UtcNow), score ));
             
             user.CurrentScore = score;
+            user.RiskLevel = scoreCalculator.CalculateRiskLevel(score);
             await userRepository.UpdateAsync(user);
             
         }
