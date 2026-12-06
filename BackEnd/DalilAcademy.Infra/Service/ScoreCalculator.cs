@@ -47,5 +47,18 @@ namespace SafeDrive.Infra.Service
 
             return weightedScore / totalDistance;
         }
+        public RiskLevel CalculateRiskLevel(double score)
+        {
+            if (score < 0)
+                return RiskLevel.Nodata;
+
+            if (score >= 80)
+                return RiskLevel.Low;
+
+            if (score >= 60)
+                return RiskLevel.Medium;
+
+            return RiskLevel.High;
+        }
     }
 }
