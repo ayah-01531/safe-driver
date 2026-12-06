@@ -1,6 +1,8 @@
 ﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
+using static SafeDrive.Core.DTOs.Trips;
 
 namespace SafeDrive.Infra.Service
 {

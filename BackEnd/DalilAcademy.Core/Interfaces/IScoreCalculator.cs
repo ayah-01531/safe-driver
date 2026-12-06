@@ -8,5 +8,6 @@ namespace SafeDrive.Core.Interfaces
     public interface IScoreCalculator
     {
         double CalculateTripScore(List<DrivingEvent> events, List<ScoreRule> scoreRules);
+        double CalculateDriverScore(List<Trip> trips);
     }
 }

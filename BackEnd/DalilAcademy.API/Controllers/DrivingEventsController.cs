@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Service;
-using static SafeDrive.Core.DTOs.DrivingEvent;
+using static SafeDrive.Core.DTOs.DrivingEventDTOs;
 
 namespace SafeDrive.API.Controllers
 {
