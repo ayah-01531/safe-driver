@@ -20,8 +20,8 @@ using System.Reflection.Metadata;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
-
-
+using Hangfire;
+using Hangfire.PostgreSql;
 
 
 
@@ -141,9 +141,19 @@ namespace SafeDrive.API
                 };
             });
 
+            builder.Services.AddHangfire(config =>
+            {
+                config.UsePostgreSqlStorage(
+                    options => options.UseNpgsqlConnection(connectionString),
+                    new PostgreSqlStorageOptions
+                    {
+                        SchemaName = "hangfire",
+                        PrepareSchemaIfNecessary = true
+                    });
+            });
 
             builder.Services.AddAuthorization();
-            //builder.Services.AddValidatorsFromAssemblyContaining<DrivingEventQueryValidator>();
+            builder.Services.AddHangfireServer();
 
             var app = builder.Build();
 
@@ -160,6 +170,7 @@ namespace SafeDrive.API
             }
 
             app.UseHttpsRedirection();
+            app.UseHangfireDashboard();
             app.UseExceptionHandler();
             app.UseStaticFiles();
             app.UseAuthentication();
