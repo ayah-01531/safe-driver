@@ -14,7 +14,7 @@ namespace SafeDrive.Core.Repository
 
         //Task<List<DriverScoreHistory>> GetByAllDriverIdAsync(int driverId);
 
-        //Task<DriverScoreHistory?> GetByDriverAndDateAsync(int driverId,DateOnly date);
+        Task<DriverScoreHistory?> GetByDriverAndDateAsync(int driverId,DateOnly date);
 
         //Task<List<DriverScoreHistory>> GetAllAsync();
 
@@ -23,5 +23,7 @@ namespace SafeDrive.Core.Repository
         //Task UpdateAsync(DriverScoreHistory history);
 
         //Task DeleteAsync(DriverScoreHistory history);
+
+        Task UpsertAsync(CreateDriverScoreHistoryDto historyDto);
     }
 }

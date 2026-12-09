@@ -1,4 +1,6 @@
-﻿using SafeDrive.Core.BackgroundJob;
+﻿using Hangfire;
+using Microsoft.Extensions.DependencyInjection;
+using SafeDrive.Core.BackgroundJob;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
@@ -8,12 +10,14 @@ using System.Text;
 
 namespace SafeDrive.Infra.BackgroundJobs.Jobs
 {
-    public class RecalculateScores(IUserRepository userRepository, IDriverScoreHistoryService driverScoreHistoryService) : IRecalculateScores
+    public class RecalculateScores(IUserRepository userRepository,
+        IServiceScopeFactory scopeFactory) : IRecalculateScores
     {
+        [AutomaticRetry(Attempts = 3)]
         public async Task Execute()
         {
             int page = 1;
-            const int pageSize = 50;
+            const int pageSize = 100;
             ParallelOptions parallelOptions = new ParallelOptions()
             {
                 MaxDegreeOfParallelism = 5,
@@ -23,8 +27,12 @@ namespace SafeDrive.Infra.BackgroundJobs.Jobs
                 if (users is null || !users.Items.Any()) { 
                     break;
                 }
-                await Parallel.ForEachAsync(users.Items, parallelOptions,async (user,token) => { 
-                    await driverScoreHistoryService.AddDriverScore(user.Id);
+                await Parallel.ForEachAsync(users.Items, parallelOptions,async (user,token) => {
+
+                    await using var scope = scopeFactory.CreateAsyncScope();
+                    var scoreService = scope.ServiceProvider.GetRequiredService<IDriverScoreHistoryService>();
+
+                    await scoreService.AddDriverScore(user.Id);
                 });
                 page++;
             }

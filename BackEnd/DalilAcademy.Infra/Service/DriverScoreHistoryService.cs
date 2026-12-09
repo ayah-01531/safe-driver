@@ -19,7 +19,8 @@ namespace SafeDrive.Infra.Service
         public async Task AddDriverScore(int driverId)
         {
             var user = await userRepository.GetByIdAsync(driverId);
-            if (user is null) {
+            if (user is null)
+            {
                 throw new NotFoundException("user is not found");
             }
 
@@ -42,7 +43,7 @@ namespace SafeDrive.Infra.Service
                 return;
             }
 
-            await DriverScoreHistoryRepository.AddAsync(new CreateDriverScoreHistoryDto( driverId, DateOnly.FromDateTime(DateTime.UtcNow), score ));
+            await DriverScoreHistoryRepository.UpsertAsync(new CreateDriverScoreHistoryDto( driverId, DateOnly.FromDateTime(DateTime.UtcNow), score ));
             
             user.CurrentScore = score;
             user.RiskLevel = scoreCalculator.CalculateRiskLevel(score);
