@@ -157,6 +157,10 @@ namespace SafeDrive.API
                     });
             });
 
+            builder.Services.Configure<EmailSettings>(
+                builder.Configuration.GetSection("EmailSettings"));
+            builder.Services.AddScoped<IEmailService, EmailService>();
+
             builder.Services.AddAuthorization();
             builder.Services.AddHangfireServer();
 
