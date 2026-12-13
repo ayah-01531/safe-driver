@@ -1,16 +1,21 @@
 using FluentValidation;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SafeDrive.API.Middleware;
 using SafeDrive.API.Service;
+using SafeDrive.Core.BackgroundJob;
 using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
 using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
+using SafeDrive.Infra.BackgroundJobs.Configuration;
+using SafeDrive.Infra.BackgroundJobs.Jobs;
 using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
@@ -20,8 +25,6 @@ using System.Reflection.Metadata;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
-
-
 
 
 
@@ -77,7 +80,10 @@ namespace SafeDrive.API
 
             builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
             builder.Services.AddSingleton<ITokenService, JwtTokenService>();
-            
+
+            builder.Services.AddScoped<IRecalculateScores, RecalculateScores>();
+            builder.Services.AddScoped<ISendWeeklyDriverSummary, SendWeeklyDriverSummary>();
+
             builder.Services.AddHttpContextAccessor();
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -141,9 +147,22 @@ namespace SafeDrive.API
                 };
             });
 
+            builder.Services.AddHangfire(config =>
+            {
+                config.UsePostgreSqlStorage(
+                    options => options.UseNpgsqlConnection(connectionString),
+                    
+                    new PostgreSqlStorageOptions
+                    {
+                        SchemaName = "hangfire",
+                        PrepareSchemaIfNecessary = true
+                    });
+            });
+            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
             builder.Services.AddAuthorization();
-            //builder.Services.AddValidatorsFromAssemblyContaining<DrivingEventQueryValidator>();
+            builder.Services.AddHangfireServer(options => options.WorkerCount = 1);
 
             var app = builder.Build();
 
@@ -158,8 +177,10 @@ namespace SafeDrive.API
                     options.RoutePrefix = string.Empty; // Swagger at root
                 });
             }
-
+          
             app.UseHttpsRedirection();
+            app.UseHangfireDashboard();
+            app.UseRecurringJobs();
             app.UseExceptionHandler();
             app.UseStaticFiles();
             app.UseAuthentication();

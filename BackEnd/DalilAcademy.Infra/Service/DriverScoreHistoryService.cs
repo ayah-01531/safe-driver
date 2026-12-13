@@ -1,4 +1,6 @@
-﻿using SafeDrive.Core.Entities;
+﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Interfaces;
 using SafeDrive.Core.Repository;
@@ -12,14 +14,16 @@ namespace SafeDrive.Infra.Service
     public class DriverScoreHistoryService (IDriverScoreHistoryRepository DriverScoreHistoryRepository,
         ITripRepository tripRepository,
         IScoreCalculator scoreCalculator,
-        IUserRepository userRepository
+        IUserRepository userRepository,
+        INotificationService notificationService
         ) : IDriverScoreHistoryService
     {
 
         public async Task AddDriverScore(int driverId)
         {
             var user = await userRepository.GetByIdAsync(driverId);
-            if (user is null) {
+            if (user is null)
+            {
                 throw new NotFoundException("user is not found");
             }
 
@@ -42,10 +46,21 @@ namespace SafeDrive.Infra.Service
                 return;
             }
 
-            await DriverScoreHistoryRepository.AddAsync(new CreateDriverScoreHistoryDto( driverId, DateOnly.FromDateTime(DateTime.UtcNow), score ));
+            await DriverScoreHistoryRepository.UpsertAsync(new CreateDriverScoreHistoryDto( driverId, DateOnly.FromDateTime(DateTime.UtcNow), score ));
             
             user.CurrentScore = score;
+            var oldRiskLevel = user.RiskLevel;
             user.RiskLevel = scoreCalculator.CalculateRiskLevel(score);
+
+
+            if (oldRiskLevel != RiskLevel.High && user.RiskLevel == RiskLevel.High)
+            {
+                await notificationService.NotifySafetyManagersAsync(new NotificationRequestDto(
+                    Title: "Driver Risk Level Escalated",
+                    Message: $"Driver {user.FullName} is now classified as High Risk (Score: {user.CurrentScore:F1}).",
+                    Link: $"/drivers/{user.Id}"
+                ));
+            }
             await userRepository.UpdateAsync(user);
             
         }

@@ -75,5 +75,16 @@ namespace SafeDrive.Infra.Repository
             context.Users.Update(user);
             await context.SaveChangesAsync();
         }
+
+        public async Task<List<User>> GetUsersByRoleAsync(string roleName)
+        {
+            var normalizedRole = roleName.Trim().ToLower();
+
+            return await context.Users
+                .AsNoTracking()
+                .Where(u => u.IsActive && u.Role.Name.ToLower() == normalizedRole)
+                .ToListAsync();
+        }
+
     }
 }

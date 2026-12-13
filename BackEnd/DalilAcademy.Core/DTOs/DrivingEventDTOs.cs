@@ -76,4 +76,6 @@ namespace SafeDrive.Core.DTOs
 
 
     }
+
+    public record TopEventTypeDto(EventType EventType, int Count);
 }

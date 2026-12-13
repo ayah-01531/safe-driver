@@ -35,5 +35,33 @@ namespace SafeDrive.Infra.Repository
             await dbContext.SaveChangesAsync();
             return driverScoreHistory;
         }
+
+        public async Task<DriverScoreHistory?> GetByDriverAndDateAsync(int driverId, DateOnly date) {
+            return await dbContext.DriverScoreHistories
+                .Where(h => h.Date == date)
+                .FirstOrDefaultAsync(h => h.DriverId == driverId);
+        }
+
+        public async Task UpsertAsync(CreateDriverScoreHistoryDto historyDto)
+        {
+            var existing = await dbContext.DriverScoreHistories
+                .FirstOrDefaultAsync(x => x.DriverId == historyDto.DriverId && x.Date == historyDto.Date);
+
+            if (existing is not null)
+            {
+                existing.Score = historyDto.Score;
+            }
+            else
+            {
+                await dbContext.DriverScoreHistories.AddAsync(new DriverScoreHistory
+                {
+                    DriverId = historyDto.DriverId,
+                    Date = historyDto.Date,
+                    Score = historyDto.Score
+                });
+            }
+
+            await dbContext.SaveChangesAsync();
+        }
     }
 }

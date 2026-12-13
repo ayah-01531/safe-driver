@@ -12,5 +12,6 @@ namespace SafeDrive.Core.Repository
         Task UpdateAsync(User user);
         Task<PagedResult<User>> GetUsersAsync(string? search, int page, int pageSize);
         Task<Role?> GetRoleByIdAsync(int roleId);
+        Task<List<User>> GetUsersByRoleAsync(string roleName);
     }
 }

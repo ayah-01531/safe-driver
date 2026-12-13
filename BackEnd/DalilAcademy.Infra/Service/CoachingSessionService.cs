@@ -1,4 +1,5 @@
 using FluentValidation;
+using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
@@ -14,7 +15,8 @@ namespace SafeDrive.Infra.Service
         ICoachingSessionRepository coachingSessionRepository,
         IDriverRepository driverRepository,
         IDrivingEventRepository drivingEventRepository,
-        INotificationRepository notificationRepository,
+        //INotificationRepository notificationRepository,
+        INotificationService notificationService,
         ICurrentUser currentUser,
         IValidator<ScheduleCoachingSessionRequestDto> validator)
         : ICoachingSessionService
@@ -64,19 +66,25 @@ namespace SafeDrive.Infra.Service
                 DrivingEvents = events
             };
 
-            var notification = new Notification
-            {
-                UserId = request.DriverId,
-                Title = "Coaching session scheduled",
-                Message = $"A coaching session has been scheduled for {session.ScheduledAt:yyyy-MM-dd HH:mm} UTC. Topic: {session.Topic}",
-                IsRead = false,
-                CreatedAt = DateTime.UtcNow
-            };
+            //var notification = new Notification
+            //{
+            //    UserId = request.DriverId,
+            //    Title = "Coaching session scheduled",
+            //    Message = $"A coaching session has been scheduled for {session.ScheduledAt:yyyy-MM-dd HH:mm} UTC. Topic: {session.Topic}",
+            //    IsRead = false,
+            //    CreatedAt = DateTime.UtcNow
+            //};
 
-            await notificationRepository.AddAsync(notification);
+            //await notificationRepository.AddAsync(notification);
 
             var createdSession = await coachingSessionRepository
                 .AddAsync(session);
+
+            await notificationService.NotifyUserAsync(session.DriverId, new NotificationRequestDto(
+                Title: "Coaching Session Scheduled",
+                Message: $"A coaching session has been scheduled for you on {session.ScheduledAt:MMM dd, yyyy 'at' HH:mm} UTC.",
+                Link: $"/coaching/{session.Id}"
+            ));
 
             return CoachingSessionMapping.ToDto(createdSession);
         }

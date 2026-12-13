@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
 using static SafeDrive.Core.DTOs.DrivingEventDTOs;
@@ -79,5 +80,18 @@ namespace SafeDrive.Infra.Repository
             await dbContext.SaveChangesAsync();
         }
 
+        public async Task<List<TopEventTypeDto>> GetTopEventTypesAsync(int driverId, DateTime fromDate, int topCount = 3)
+        {
+            return await dbContext.DrivingEvents
+                    .AsNoTracking()
+                    .Where(e => e.Trip.DriverId == driverId
+                             && e.OccurredAt >= fromDate
+                             && e.ReviewStatus != ReviewStatus.Dismissed)
+                    .GroupBy(e => e.Type)
+                    .OrderByDescending(g => g.Count())
+                    .Take(topCount)
+                    .Select(g => new TopEventTypeDto(g.Key, g.Count()))
+                    .ToListAsync();
+        }
     }
 }
