@@ -23,7 +23,8 @@ namespace SafeDrive.Infra.Service
         IValidator<CreateDrivingEventRequestDto>validator,
         IValidator<DrivingEventQuery> queryValidator,
         IScoreRuleRepository scoreRuleRepository,
-        IScoreCalculator scoreCalculator
+        IScoreCalculator scoreCalculator,
+        INotificationService notificationService
                                     ) : IDrivingEventService
     {
         public async Task<PagedResult<DrivingEventListItemDto>> GetAllAsync(DrivingEventQuery query)
@@ -63,7 +64,16 @@ namespace SafeDrive.Infra.Service
 
             var entity = dto.ToEntity(tripId);
             var saved = await DrivingEventRepository.CreateDriverEventsAsync(entity);
-           
+
+            if (dto.Severity == EventSeverity.High)
+            {
+                await notificationService.NotifySafetyManagersAsync(new NotificationRequestDto(
+                    Title: "High-Severity Driving Event",
+                    Message: $"Driver Id {currentUser.Id} recorded a high-severity {dto.Type} event on trip #{dto.TripId}.",
+                    Link: $"/events/{saved.Id}"
+                ));
+            }
+
             return saved.ToDto();
         }
         public async Task<DrivingEventResponseDto> GetByIdAsync(int id)
@@ -118,8 +128,13 @@ namespace SafeDrive.Infra.Service
             drivingEvent.ReviewStatus = ReviewStatus.Disputed;
 
             await DrivingEventRepository.UpdateAsync(drivingEvent);
-         
-           return drivingEvent.ToDto();
+
+            await notificationService.NotifySafetyManagersAsync(new NotificationRequestDto(
+                Title: "New Event Dispute Submitted",
+                Message: $"Driver Id {currentUser.Id} submitted a dispute for {drivingEvent.Type} event (#{drivingEvent.Id}).",
+                Link: $"/disputes/{drivingEvent.Id}"
+            ));
+            return drivingEvent.ToDto();
 
         }
 
@@ -162,6 +177,14 @@ namespace SafeDrive.Infra.Service
                 trip.Score = scoreCalculator.CalculateTripScore(trip.DrivingEvents, activeRules);
                 await tripRepository.EndAsync(trip); // this makes update 
             }
+
+            var decisionText = drivingEvent.ReviewStatus == ReviewStatus.Accepted ? "approved" : "rejected";
+
+            await notificationService.NotifyUserAsync(currentUser.Id.Value, new NotificationRequestDto(
+                Title: $"Dispute {decisionText} ",
+                Message: $"Your dispute for {drivingEvent.Type} event (#{drivingEvent.Id}) has been {decisionText}.",
+                Link: $"/my-events/{drivingEvent.Id}"
+            ));
             return drivingEvent.ToDto();
 
         }
