@@ -22,6 +22,12 @@ namespace SafeDrive.Infra.BackgroundJobs.Configuration
                 Cron.Daily 
             );
 
+            recurringJobManager.AddOrUpdate<ISendWeeklyDriverSummary>(
+                "Send Weekly Driver Summary",
+                job => job.Execute(),
+                Cron.Weekly(DayOfWeek.Sunday, 8, 0)
+            );
+
             return app;
         }
     }

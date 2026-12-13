@@ -83,15 +83,15 @@ namespace SafeDrive.Infra.Repository
         public async Task<List<TopEventTypeDto>> GetTopEventTypesAsync(int driverId, DateTime fromDate, int topCount = 3)
         {
             return await dbContext.DrivingEvents
-                .AsNoTracking()
-                .Where(e => e.Trip.DriverId == driverId
-                         && e.OccurredAt >= fromDate
-                         && e.ReviewStatus != ReviewStatus.Dismissed)
-                .GroupBy(e => e.Type)
-                .Select(g => new TopEventTypeDto(g.Key, g.Count()))
-                .OrderByDescending(x => x.Count)
-                .Take(topCount)
-                .ToListAsync();
+                    .AsNoTracking()
+                    .Where(e => e.Trip.DriverId == driverId
+                             && e.OccurredAt >= fromDate
+                             && e.ReviewStatus != ReviewStatus.Dismissed)
+                    .GroupBy(e => e.Type)
+                    .OrderByDescending(g => g.Count())
+                    .Take(topCount)
+                    .Select(g => new TopEventTypeDto(g.Key, g.Count()))
+                    .ToListAsync();
         }
     }
 }

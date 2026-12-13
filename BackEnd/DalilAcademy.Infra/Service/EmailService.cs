@@ -6,7 +6,6 @@ using MimeKit;
 using SafeDrive.Core.Interfaces;
 using SafeDrive.Infra.BackgroundJobs.Configuration;
 
-
 namespace SafeDrive.Infra.Service
 {
     public class EmailService(IOptions<EmailSettings> options) : IEmailService

@@ -82,6 +82,7 @@ namespace SafeDrive.API
             builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 
             builder.Services.AddScoped<IRecalculateScores, RecalculateScores>();
+            builder.Services.AddScoped<ISendWeeklyDriverSummary, SendWeeklyDriverSummary>();
 
             builder.Services.AddHttpContextAccessor();
 
@@ -150,19 +151,18 @@ namespace SafeDrive.API
             {
                 config.UsePostgreSqlStorage(
                     options => options.UseNpgsqlConnection(connectionString),
+                    
                     new PostgreSqlStorageOptions
                     {
                         SchemaName = "hangfire",
                         PrepareSchemaIfNecessary = true
                     });
             });
-
-            builder.Services.Configure<EmailSettings>(
-                builder.Configuration.GetSection("EmailSettings"));
+            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
             builder.Services.AddScoped<IEmailService, EmailService>();
 
             builder.Services.AddAuthorization();
-            builder.Services.AddHangfireServer();
+            builder.Services.AddHangfireServer(options => options.WorkerCount = 1);
 
             var app = builder.Build();
 
