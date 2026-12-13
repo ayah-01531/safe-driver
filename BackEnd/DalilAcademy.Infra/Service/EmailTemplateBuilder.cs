@@ -37,7 +37,7 @@ namespace SafeDrive.Infra.Service
                 eventsHtml.Append("<ul style=\"padding-left:20px; margin:8px 0;\">");
                 foreach (var item in topEvents)
                 {
-                    // يحوّل HarshBraking إلى Harsh Braking
+                 
                     var readableName = Regex.Replace(item.EventType.ToString(), "([a-z])([A-Z])", "$1 $2");
                     eventsHtml.Append($"""
                         <li style="margin-bottom:6px;">
@@ -78,6 +78,51 @@ namespace SafeDrive.Infra.Service
             </body>
             </html>
             """;
+        }
+
+        public static string BuildNotificationEmail(
+            string recipientName,
+            string title,
+            string message,
+            string? actionUrl = null)
+        {
+            var safeName = WebUtility.HtmlEncode(recipientName);
+            var safeTitle = WebUtility.HtmlEncode(title);
+            var safeMessage = WebUtility.HtmlEncode(message);
+
+            var buttonHtml = string.IsNullOrWhiteSpace(actionUrl)
+                ? string.Empty
+                : $"""
+           <div style="margin-top: 24px;">
+               <a href="{WebUtility.HtmlEncode(actionUrl)}"
+                  style="display: inline-block; background-color: #1e3a8a; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; font-size: 14px;">
+                   View in SafeDrive
+               </a>
+           </div>
+           """;
+
+            return $"""
+        <!DOCTYPE html>
+        <html>
+        <body style="margin: 0; padding: 24px; background-color: #f3f4f6; font-family: Arial, sans-serif;">
+            <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+                <div style="background-color: #1e3a8a; color: #ffffff; padding: 18px 24px;">
+                    <h2 style="margin: 0; font-size: 18px;">SafeDrive Notification</h2>
+                </div>
+                <div style="padding: 24px; color: #1f2937;">
+                    <p style="margin-top: 0; font-size: 15px;">Hi <strong>{safeName}</strong>,</p>
+                    <h3 style="color: #111827; margin: 16px 0 8px 0; font-size: 16px;">{safeTitle}</h3>
+                    <p style="line-height: 1.6; color: #374151; margin: 0; font-size: 14px;">{safeMessage}</p>
+                    {buttonHtml}
+                    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0 16px 0;" />
+                    <p style="font-size: 12px; color: #6b7280; margin: 0;">
+                        This is an automated message from SafeDrive. Please check your dashboard for full details.
+                    </p>
+                </div>
+            </div>
+        </body>
+        </html>
+        """;
         }
     }
 }
