@@ -20,9 +20,9 @@ namespace SafeDrive.Infra.Security
                 Audience = jwt.Audience,
                 Expires = expiresAt,
                 Subject = new ClaimsIdentity(
-                [   new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                    new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Role, user.Role.Name)
+                [   new Claim("id", user.Id.ToString()),
+                    new Claim("email", user.Email),
+                    new Claim("role", user.Role.Name)
                  ]),
                 SigningCredentials = new SigningCredentials(
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),

@@ -73,7 +73,7 @@ namespace SafeDrive.API
                         sp.GetRequiredService<IWebHostEnvironment>().ContentRootPath,
                         "wwwroot")));
             builder.Services.AddScoped<IVehicleService, VehicleService>();
-            builder.Services.AddScoped<IImageService, LocalImageService>();   
+            builder.Services.AddScoped<IImageService, LocalImageService>();
 
             builder.Services.AddScoped<ICurrentUser, CurrentUser>();
             builder.Services.AddSingleton<IScoreCalculator, ScoreCalculator>();
@@ -94,7 +94,7 @@ namespace SafeDrive.API
                 connectionString = $"{connectionString?.TrimEnd(';')};Password={password}";
             }
             builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(connectionString));
-            builder.Services.AddControllers()  .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+            builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
             builder.Services.AddValidatorsFromAssemblyContaining<UpdateVehicleValidator>();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -151,7 +151,7 @@ namespace SafeDrive.API
             {
                 config.UsePostgreSqlStorage(
                     options => options.UseNpgsqlConnection(connectionString),
-                    
+
                     new PostgreSqlStorageOptions
                     {
                         SchemaName = "hangfire",
@@ -163,6 +163,14 @@ namespace SafeDrive.API
 
             builder.Services.AddAuthorization();
             builder.Services.AddHangfireServer(options => options.WorkerCount = 1);
+            builder.Services.AddCors(options => {
+                options.AddPolicy("Angular", policy =>
+            policy.WithOrigins("http://localhost:4200")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials());
+
+            });
 
             var app = builder.Build();
 
@@ -177,8 +185,9 @@ namespace SafeDrive.API
                     options.RoutePrefix = string.Empty; // Swagger at root
                 });
             }
-          
+
             app.UseHttpsRedirection();
+            app.UseCors("Angular");
             app.UseHangfireDashboard();
             app.UseRecurringJobs();
             app.UseExceptionHandler();
