@@ -1,0 +1,6 @@
+<mat-paginator
+  [length]="totalCount()"
+  [pageIndex]="currentPage() - 1"
+  [pageSize]="pageSize()"
+  [pageSizeOptions]="[5,10,15, 50, 100]"
+  (page)="pageChange.emit($event)" />

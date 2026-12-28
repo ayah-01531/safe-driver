@@ -1,0 +1,86 @@
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="card-title mb-0">Vehicles</h5>
+     <button matButton (click)="openDialog()"> + Add vehicle</button>
+
+  </div>
+
+  <div class="table-responsive">
+
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="width: 30%">Model</th>
+          <th>Plate Number</th>
+          <th>Type</th>
+          <th>Year</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (isLoading()) {
+          <tr>
+            <td colspan="5" class="text-center py-5">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </td>
+          </tr>
+        } @else {
+          @for (item of vehicles(); track item.id) {
+            <tr>
+              <td class="fw-semibold">{{ item.model }}</td>
+              <td><span class="badge border text-body">{{ item.plateNumber }}</span></td>
+              <td>
+                <span class="badge rounded-pill" [ngStyle]="getTypeStyle(item.type)">
+                  {{ item.type }}
+                </span>
+              </td>
+              <td>{{ item.year }}</td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                  aria-label="Edit" (click)="openUpdateDialog(item.id)">
+                 <svg lucidePen class="align-middle" [size]="16"></svg>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                  aria-label="Delete" (click)="confirmDialog(item.id,deleteDialog)">
+                 <svg lucideTrash2 class="align-middle" [size]="16"></svg>             
+   </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center text-muted py-5">No vehicles found.</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="text-muted small">
+      Total Vehicles:
+      <span>{{ totalcount() }}</span>
+    </span>
+    <app-pagination
+  [currentPage]="currentPage()"
+  [pageSize]="pageSize()"
+  [totalCount]="totalcount()"
+  (pageChange)="onPageChange($event)" />
+  </div>
+</div>
+
+<ng-template #deleteDialog>
+  <h2 mat-dialog-title>Delete Vehicles</h2>
+  <mat-dialog-content>
+    Are yiu sure want to delete this Vehicle ?
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button matButton [mat-dialog-close]="false">Cancal</button>
+    <button  matButton [mat-dialog-close]="true">Delete</button>
+  </mat-dialog-actions>
+
+
+
+</ng-template>

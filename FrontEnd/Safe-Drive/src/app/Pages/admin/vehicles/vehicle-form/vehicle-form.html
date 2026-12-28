@@ -1,0 +1,63 @@
+<h2 mat-dialog-title>{{isEdit?'Edit Vehicle':'Add new Vehicle'}}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+
+   <mat-dialog-content>
+
+  
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Plate number</label>
+        <input class="form-control" formControlName="plateNumber">
+         @if (form.controls.year.invalid&&form.controls.year.touched){
+        @if(form.controls.plateNumber.hasError('required')){
+            <small class="text-danger"> Plate Number is required</small>
+        }
+    }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Model</label>
+        <input class="form-control" formControlName="model">
+         @if (form.controls.model.invalid&&form.controls.model.touched){
+        @if(form.controls.model.hasError('required')){
+            <small class="text-danger"> Model is required</small>
+        }
+    }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Type</label>
+        <select class="form-select" formControlName="type">
+          <option value="">Choose type</option>
+          <option>Van</option>
+          <option>Truck</option>
+          <option>Car</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Year</label>
+        <input type="number" class="form-control" formControlName="year">
+        @if (form.controls.model.invalid&&form.controls.model.touched) {
+
+        @if(form.controls.year.hasError('required')){
+            <small class="text-danger"> Year is required</small>
+        }
+        @if(form.controls.year.hasError('min')){
+            <small class="text-danger">Year must be 1990 or later</small>
+        }
+         @if(form.controls.year.hasError('max')){
+            <small class="text-danger"> Year cannot be later than {{ maxYear }}</small>
+        }
+    }
+    <!-- <div class="col-12">
+        <label class="form-label">Photo</label>
+        <input type="file" accept="image/*" class="form-control" (change)="onFile($event)">
+      </div>-->
+   
+      </div>
+       </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton mat-dialog-close > Cancel</button>
+    <button matButton="filled" type="submit">Save Vehicles</button>
+    </mat-dialog-actions>
+</form>

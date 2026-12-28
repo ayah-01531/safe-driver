@@ -1,0 +1,84 @@
+  <div class="login-page bg-body-secondary">
+
+<main class="login-box">
+      <h1 class="login-logo">
+        <div class="login-logo"><b>Safe</b>Drive</div>
+      </h1>
+      <!-- /.login-logo -->
+      <div class="card">
+        <div class="card-body login-card-body">
+          <p class="login-box-msg">Sign in to start your session</p>
+          @if(servererror()!==''){
+            <div class="alert alert-danger alert-dismissible">
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              {{ servererror() }}
+            </div>
+          }
+          
+
+          <form [formGroup]="loginform" (ngSubmit)="Submit()">
+            <label class="visually-hidden" for="loginEmail">Email</label>
+            <div class="input-group mb-3">
+              <input id="loginEmail" type="email" class="form-control" placeholder="Email" formControlName="email" />
+              <div class="input-group-text">
+                <span class="bi bi-envelope"></span>
+               
+              </div>
+               @if(loginform.controls.email.invalid&& loginform.controls.email.touched){
+                        @if(loginform.controls.email.hasError('required')){
+                          <small class="text-danger d-block w-100">Email is required</small>
+                        }
+                        @if(loginform.controls.email.hasError('email')){
+                          <small class="text-danger d-block w-100">Please enter a valid email address</small>
+                        }
+                      }
+            </div>
+            <label class="visually-hidden" for="loginPassword">Password</label>
+            <div class="input-group mb-3">
+              <input
+                id="loginPassword"
+                type="password"
+                class="form-control"
+                placeholder="Password"
+                formControlName="password"
+              />
+              <div class="input-group-text">
+                <span class="bi bi-lock-fill"></span>
+               
+              </div>
+               @if(loginform.controls.password.invalid&& loginform.controls.password.touched){
+                        @if(loginform.controls.password.hasError('required')){
+                          <small class="text-danger d-block w-100">Password is required</small>
+                        }
+                      
+                      }
+            </div>
+            <!--begin::Row-->
+            <div class="row">
+              <div class="col-8">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault" />
+                  <label class="form-check-label" for="flexCheckDefault"> Remember Me </label>
+                </div>
+              </div>
+              <!-- /.col -->
+              <div class="col-4">
+                <div class="d-grid gap-2">
+                  <button type="submit" class="btn btn-primary">Sign In</button>
+                </div>
+              </div>
+              <!-- /.col -->
+            </div>
+            <!--end::Row-->
+          </form>
+
+        
+          <p class="mb-1">
+            <a href="forgot-password.html">I forgot my password</a>
+          </p>
+         
+        </div>
+        <!-- /.login-card-body -->
+      </div>
+    </main>
+  </div>
